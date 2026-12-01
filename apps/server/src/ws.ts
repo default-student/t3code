@@ -236,6 +236,7 @@ import * as LayoutCommandApprovalWrites from "./workspace/LayoutCommandApprovalW
 import * as TaskFolders from "./workspace/TaskFolders.ts";
 import * as KnownWorkspaces from "./workspace/KnownWorkspaces.ts";
 import * as WorkspaceFileSystem from "./workspace/WorkspaceFileSystem.ts";
+import { forkLaunchThreadFields, makeForkWsHandlers } from "./ws.fork.ts"; // fork: skills
 import { readWorkflowScript } from "./orchestration-v2/workflowScriptQuery.ts";
 import * as WorkspacePaths from "./workspace/WorkspacePaths.ts";
 import * as VcsStatusBroadcaster from "./vcs/VcsStatusBroadcaster.ts";
@@ -2089,6 +2090,7 @@ export const layerWsRpc = (
       });
 
       const handlers = ServerWsRpcGroup.of({
+        ...(yield* makeForkWsHandlers), // fork: skills
         [WS_METHODS.issuesList]: (input) => issues.list(input),
         [WS_METHODS.issuesDetail]: (input) => issues.detail(input),
         [WS_METHODS.issuesComments]: (input) => issues.comments(input),
@@ -2325,6 +2327,7 @@ export const layerWsRpc = (
                         modelSelection: input.modelSelection,
                         runtimeMode: input.runtimeMode,
                         interactionMode: input.interactionMode,
+                        ...forkLaunchThreadFields(input), // fork: skills
                         workspaceStrategy,
                         ...(input.initialMessage === undefined
                           ? {}

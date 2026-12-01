@@ -290,6 +290,7 @@ import {
   SidebarProjectFolderHeader,
   sidebarFolderRowId,
 } from "./sidebar/SidebarProjectFolderHeader";
+import * as UserFolders from "./sidebar/SidebarUserFolders"; // fork: user folders
 import {
   SidebarDragBoundary,
   SidebarSectionHeader,
@@ -464,7 +465,7 @@ function useSidebarThreads(input: {
     routeRowThreadKey,
     departingThreadKey,
     folderGroups,
-    keepEmptyFolders: keepEmpty,
+    keepEmptyFolders: keepEmptyUnfiled, // fork: user folders
   } = input;
   const shelfRouteThreadKey = routeRowThreadKey === departingThreadKey ? null : routeRowThreadKey;
   // Folders already separate the work, so boring mode has no Working shelf.
@@ -496,6 +497,7 @@ function useSidebarThreads(input: {
   const projectExpandedById = useUiStateStore((store) => store.projectExpandedById);
   const setProjectExpanded = useUiStateStore((store) => store.setProjectExpanded);
   const [showAllFolderKeys, setShowAllFolderKeys] = useState<ReadonlySet<string>>(() => new Set());
+  const { keepEmpty, arrangeUserFolders } = UserFolders.useUserFolderLayout(keepEmptyUnfiled); // fork: user folders
   const [settledTail, setSettledTail] = useState({
     scopeKey: projectScopeKey,
     count: SETTLED_TAIL_INITIAL_COUNT,
@@ -552,7 +554,7 @@ function useSidebarThreads(input: {
   const visibleWorkingThreads = workingShelfExpanded
     ? workingThreads
     : routeThreadOnly(workingThreads, routeRowThreadKey);
-  const projectFolders =
+  const groupedProjectFolders = // fork: user folders
     folderGroups === null
       ? null
       : groupSidebarThreadsByProject(folderGroups, activeThreads, keepEmpty).map((folder) => {
@@ -579,6 +581,7 @@ function useSidebarThreads(input: {
             canShowLess: showAll && hidden.length > 0,
           };
         });
+  const projectFolders = arrangeUserFolders(groupedProjectFolders, routeRowThreadKey); // fork: user folders
   const orderedThreads = [
     ...pinnedThreads,
     ...(projectFolders === null
@@ -1313,6 +1316,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
     const target = entry?.targetProject ?? group;
     void handleNewThread(scopeProjectRef(target.environmentId, target.id));
   });
+  const userFolderProjectMenu = UserFolders.useSidebarUserFolderProjectMenu(); // fork: user folders
   const handleProjectFolderContextMenu = useStableCallback(
     (
       group: SidebarProjectSnapshot,
@@ -1335,12 +1339,14 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                   ]
                 : []),
               { id: "project-settings", label: gt("Project settings"), icon: "settings" },
+              ...userFolderProjectMenu.items(group), // fork: user folders
             ],
             position,
             source,
           ),
         );
         if (clicked._tag === "Failure") return;
+        if (userFolderProjectMenu.handle(group, clicked.value)) return; // fork: user folders
         switch (clicked.value) {
           case "new-thread":
             startThreadInProjectFolder(group);
@@ -3705,7 +3711,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         continue;
                       }
                       if (projectFolders !== null && item.marker === "active-placeholder") {
-                        for (const folder of projectFolders) {
+                        // fork: user folders (the folder tree places each project folder's rows)
+                        const renderProjectFolder = (folder: (typeof projectFolders)[number]) => {
+                          const items: ReactNode[] = [];
                           const folderRow = sidebarFolderRowId(folder.group.projectKey);
                           const showMore = !folder.collapsed && folder.hiddenThreads.length > 0;
                           items.push(
@@ -3751,7 +3759,16 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               </li>,
                             );
                           }
-                        }
+                          return items;
+                        }; // fork: user folders
+                        items.push(
+                          <UserFolders.SidebarUserFolderTree
+                            key="user-folders"
+                            projectFolders={projectFolders}
+                            allProjects={projectGroups}
+                            renderProjectFolder={renderProjectFolder}
+                          />,
+                        );
                         continue;
                       }
                       switch (item.marker) {

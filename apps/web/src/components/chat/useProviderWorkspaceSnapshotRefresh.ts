@@ -9,7 +9,8 @@ import { Atom } from "effect/reactivity";
 
 import { serverEnvironment } from "../../state/server";
 
-const providerWorkspaceSnapshotRefresh = createProviderWorkspaceSnapshotRefreshAtomFamily({
+// fork: skills (exported)
+export const providerWorkspaceSnapshotRefresh = createProviderWorkspaceSnapshotRefreshAtomFamily({
   providers: serverEnvironment.providersValueAtom,
   refreshProviders: serverEnvironment.refreshProviders,
 });

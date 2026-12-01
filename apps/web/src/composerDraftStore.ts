@@ -31,6 +31,7 @@ import {
   ThreadId,
   SnapShotSource,
 } from "@t3tools/contracts";
+import * as ForkDraft from "./composerDraftStore.fork"; // fork: skills
 import {
   parseScopedProjectKey,
   parseScopedThreadKey,
@@ -422,6 +423,7 @@ const PersistedDraftThreadState = Schema.Struct({
     Schema.Struct({ url: Schema.String, branch: Schema.String }),
   ),
   worktreeRepositories: Schema.optionalKey(Schema.Array(Schema.String)),
+  toolOverrides: ForkDraft.PersistedToolOverrides, // fork: skills
   promotedTo: Schema.optionalKey(
     Schema.NullOr(
       Schema.Struct({
@@ -527,6 +529,7 @@ export interface DraftSessionState {
    * until the user chooses, which leaves the choice to the server's default.
    */
   worktreeRepositories?: ReadonlyArray<string>;
+  toolOverrides?: ForkDraft.ThreadToolOverrides; // fork: skills
   promotedTo?: ScopedThreadRef | null;
 }
 
@@ -637,6 +640,7 @@ interface ComposerDraftStoreState {
       loadBalancedEnvironmentId?: EnvironmentId | null;
       checkoutPullRequest?: DraftCheckoutPullRequest | null;
       worktreeRepositories?: ReadonlyArray<string> | null;
+      toolOverrides?: ForkDraft.ThreadToolOverrides; // fork: skills
     },
   ) => void;
   clearProjectDraftThreadId: (projectRef: ScopedProjectRef) => void;
@@ -1803,6 +1807,7 @@ function createDraftThreadState(
     ...(!projectChanged && existingThread?.worktreeRepositories !== undefined
       ? { worktreeRepositories: existingThread.worktreeRepositories }
       : {}),
+    ...ForkDraft.withToolOverrides(projectChanged ? undefined : existingThread?.toolOverrides), // fork: skills
     promotedTo: null,
   };
 }
@@ -1866,6 +1871,7 @@ function draftThreadsEqual(left: DraftThreadState | undefined, right: DraftThrea
     left.workspaceExplicit === right.workspaceExplicit &&
     checkoutPullRequestsEqual(left.checkoutPullRequest, right.checkoutPullRequest) &&
     worktreeRepositoriesEqual(left.worktreeRepositories, right.worktreeRepositories) &&
+    ForkDraft.threadToolOverridesEqual(left.toolOverrides, right.toolOverrides) && // fork: skills
     scopedThreadRefsEqual(left.promotedTo, right.promotedTo)
   );
 }
@@ -2047,6 +2053,7 @@ function normalizePersistedDraftThreads(
               ),
             }
           : {}),
+        ...ForkDraft.withPersistedToolOverrides(candidateDraftThread.toolOverrides), // fork: skills
         promotedTo,
       };
     }
@@ -2834,6 +2841,7 @@ function toHydratedDraftThreadState(
     ...(persistedDraftThread.worktreeRepositories
       ? { worktreeRepositories: persistedDraftThread.worktreeRepositories }
       : {}),
+    ...ForkDraft.withToolOverrides(persistedDraftThread.toolOverrides), // fork: skills
     promotedTo: persistedDraftThread.promotedTo
       ? scopeThreadRef(
           persistedDraftThread.promotedTo.environmentId as EnvironmentId,
@@ -3104,6 +3112,8 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
                   ? undefined
                   : existing.worktreeRepositories
                 : (options.worktreeRepositories ?? undefined);
+            const toolOverrides =
+              options.toolOverrides ?? (projectChanged ? undefined : existing.toolOverrides); // fork: skills
             const nextDraftThread: DraftThreadState = {
               threadId: existing.threadId,
               environmentId: nextProjectRef.environmentId,
@@ -3132,6 +3142,7 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
                 : {}),
               ...(checkoutPullRequest ? { checkoutPullRequest } : {}),
               ...(worktreeRepositories ? { worktreeRepositories } : {}),
+              ...ForkDraft.withToolOverrides(toolOverrides), // fork: skills
               promotedTo: existing.promotedTo ?? null,
             };
             const isUnchanged =
@@ -3156,6 +3167,10 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
                 nextDraftThread.worktreeRepositories,
                 existing.worktreeRepositories,
               ) &&
+              ForkDraft.threadToolOverridesEqual(
+                nextDraftThread.toolOverrides,
+                existing.toolOverrides,
+              ) && // fork: skills
               scopedThreadRefsEqual(nextDraftThread.promotedTo, existing.promotedTo);
             if (isUnchanged) {
               return state;

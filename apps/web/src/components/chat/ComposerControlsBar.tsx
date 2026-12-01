@@ -30,7 +30,8 @@ import {
   describeComposerEffort,
 } from "./ComposerModelEffort";
 import type { useComposerProviderModel } from "./useComposerProviderModel";
-import { resolveComposerControlsOwnership } from "./composerControlsOwnership";
+import { resolveComposerControlsOwnership } from "./composerControlsOwnership.fork"; // fork: skills
+import { toolsRestingBlockDefs, useComposerTools } from "./ComposerToolsChip"; // fork: skills
 
 /**
  * The composer footer controls: the model picker (which also holds effort, speed and
@@ -133,15 +134,19 @@ export function ComposerControlsBar(props: {
     getModelDisabledReason,
   } = props;
   const accessMatchesDefault = compatibleRuntimeMode === defaultRuntimeMode;
+  const tools = useComposerTools({ routeKind, routeThreadRef, draftId }); // fork: skills
   const {
     accessDisplay,
     showModeBlock,
     hiddenBlockCount: restingHiddenBlockCount,
     hiddenBlockIds: hiddenRestingBlockIds,
+    modeHidden, // fork: skills
+    toolsHidden, // fork: skills
     overflowShowsPermissions,
     pickerOwnsModeShortcut,
   } = resolveComposerControlsOwnership({
     matchesDefault: accessMatchesDefault || props.permissionsShownInStrip,
+    toolsBlock: tools !== null, // fork: skills
     collapsed: composerControlsCollapsed,
     measuredHiddenBlockCount,
   });
@@ -165,7 +170,7 @@ export function ComposerControlsBar(props: {
     onPromptEdit,
   });
   const effort = describeComposerEffort(traitsInput, props.effortDisplay, controlSize, m);
-  const restingBlockDefs = showModeBlock
+  const modeBlockDefs = showModeBlock // fork: skills
     ? [
         {
           id: "mode",
@@ -174,7 +179,7 @@ export function ComposerControlsBar(props: {
               runtimeMode={compatibleRuntimeMode}
               runtimeModeOptions={compatibleRuntimeModeOptions}
               size={controlSize}
-              hidden={composerControlsHidden || restingHiddenBlockCount > 0}
+              hidden={composerControlsHidden || modeHidden} // fork: skills
               accessDisplay={accessDisplay}
               emphasized={!accessMatchesDefault}
               onRuntimeModeChange={handleRuntimeModeChange}
@@ -183,6 +188,10 @@ export function ComposerControlsBar(props: {
         },
       ]
     : [];
+  const restingBlockDefs = [
+    ...modeBlockDefs,
+    ...toolsRestingBlockDefs(tools, controlSize, composerControlsHidden || toolsHidden),
+  ]; // fork: skills
   // Its own element, so typing (which rebuilds the controls around it) leaves it cached.
   const composerModelPicker = (
     <ComposerModelPicker
@@ -306,6 +315,7 @@ export function ComposerControlsBar(props: {
             hidden={composerControlsHidden || hiddenRestingBlockIds.length === 0}
             // Permissions join the overflow only when their normal home is in it.
             showPermissions={overflowShowsPermissions}
+            tools={toolsHidden ? tools : null} // fork: skills
             onRuntimeModeChange={handleRuntimeModeChange}
           />
         </div>

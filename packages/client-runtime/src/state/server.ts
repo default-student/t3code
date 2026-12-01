@@ -52,6 +52,7 @@ import {
   createEnvironmentSubscriptionAtomFamily,
   createRuntimeCommand,
 } from "./runtime.ts";
+import { createForkServerEnvironmentAtoms } from "./server.fork.ts"; // fork: skills
 import * as EnvironmentRegistry from "../connection/registry.ts";
 import * as EnvironmentSupervisor from "../connection/supervisor.ts";
 import { safeErrorLogAttributes } from "../errors/safeLog.ts";
@@ -1918,6 +1919,7 @@ export function createServerEnvironmentAtoms<R, E>(
           ]),
       },
     }),
+    ...createForkServerEnvironmentAtoms(runtime), // fork: skills
     updateProvider: createEnvironmentRpcCommand(runtime, {
       label: "environment-data:server:update-provider",
       tag: WS_METHODS.serverUpdateProvider,

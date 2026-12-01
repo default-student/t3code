@@ -1,4 +1,12 @@
 {
+  "fa9f6547b40509ee": "{count, plural, one {Skills {count}-mal geprüft} other {Skills {count}-mal geprüft}}",
+  "bde0fdd489d4c574": "{count, plural, one {{count}-mal versucht, Skills zu prüfen} other {{count}-mal versucht, Skills zu prüfen}}",
+  "95192677e40f7393": "{count, plural, one {Skills {count}-mal aktualisiert} other {Skills {count}-mal aktualisiert}}",
+  "97addfb8bc6cb88f": "{count, plural, one {{count}-mal versucht, Skills zu aktualisieren} other {{count}-mal versucht, Skills zu aktualisieren}}",
+  "5ba9aa4175d4965c": "{count, plural, one {Skills {count}-mal installiert} other {Skills {count}-mal installiert}}",
+  "f5fb66293e616534": "{count, plural, one {{count}-mal versucht, Skills zu installieren} other {{count}-mal versucht, Skills zu installieren}}",
+  "c06fc69851054582": "{count, plural, one {Skills {count}-mal entfernt} other {Skills {count}-mal entfernt}}",
+  "0af78fcce5177598": "{count, plural, one {{count}-mal versucht, Skills zu entfernen} other {{count}-mal versucht, Skills zu entfernen}}",
   "035aab5e99159bd8": "{count, plural, one {… {hidden} Zeichen in der Mitte wird nicht angezeigt.} other {… {hidden} Zeichen in der Mitte werden nicht angezeigt.}} Der Text endet mit:",
   "4bcfa3b976a421cf": "Nebenchat",
   "23be753133ae6950": "Thread",

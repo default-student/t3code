@@ -6,6 +6,7 @@ import {
   type ModelSelection,
   type RuntimeMode,
   type ThreadId,
+  type ThreadToolOverrides, // fork: skills
 } from "@t3tools/contracts";
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { settlePromise, squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime";
@@ -56,6 +57,7 @@ interface MultipleModelSendInput {
   readonly runtimeMode: RuntimeMode;
   readonly startFromOrigin: boolean;
   readonly worktreeRepositories: ReadonlyArray<{ readonly path: string }> | undefined;
+  readonly toolOverrides: ThreadToolOverrides | undefined; // fork: skills
   readonly resetLocalDispatch: ReturnType<typeof useLocalDispatchState>["resetLocalDispatch"];
   readonly setThreadError: ReturnType<typeof makeThreadErrorSetter>;
 }
@@ -77,6 +79,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
     runtimeMode,
     startFromOrigin,
     worktreeRepositories,
+    toolOverrides, // fork: skills
     resetLocalDispatch,
     setThreadError,
   } = input;
@@ -196,6 +199,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
                       modelSelection: target.selection,
                       runtimeMode,
                       interactionMode: DEFAULT_INTERACTION_MODE,
+                      ...(toolOverrides ? { toolOverrides } : {}), // fork: skills
                       branch,
                       worktreePath: null,
                       createdAt: createdAt,

@@ -50,6 +50,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import { resolveSymlinkTarget } from "@t3tools/shared/symlink";
 import * as ServerConfig from "./config.ts";
+import * as ForkSettings from "./serverSettings.fork.ts"; // fork: skills
 import { type DeepPartial, deepMerge } from "@t3tools/shared/Struct";
 import { fromJsonStringPretty, fromLenientJson } from "@t3tools/shared/schemaJson";
 import {
@@ -310,6 +311,7 @@ function ensureProviderInstanceMutationAllowed(
 export class ServerSettingsService extends Context.Service<
   ServerSettingsService,
   {
+    readonly updateSkills: ForkSettings.UpdateSkills; // fork: skills
     readonly start: Effect.Effect<void, ServerSettingsError>;
 
     readonly ready: Effect.Effect<void, ServerSettingsError>;
@@ -384,6 +386,7 @@ const makeTest = Effect.fn("serverSettings.makeTest")(function* (
     );
 
   return {
+    updateSkills: ForkSettings.updateSkillsVia(updateTestSettings), // fork: skills
     managedPolicy,
     start: Effect.void,
     ready: Effect.void,
@@ -1623,6 +1626,7 @@ const make = Effect.gen(function* () {
   });
 
   return {
+    updateSkills: ForkSettings.updateSkillsVia((update) => updateAndPersistSettings({}, update)), // fork: skills
     managedPolicy,
     start,
     ready: Deferred.await(startedDeferred),

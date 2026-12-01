@@ -418,6 +418,7 @@ export function useComposerSend(input: ComposerSendInput) {
     runtimeMode,
     startFromOrigin,
     worktreeRepositories,
+    toolOverrides: draftThread?.toolOverrides, // fork: skills
     resetLocalDispatch,
     setThreadError,
   });
@@ -1596,6 +1597,9 @@ export function useComposerSend(input: ComposerSendInput) {
                       modelSelection: threadCreateModelSelection,
                       runtimeMode,
                       interactionMode: DEFAULT_INTERACTION_MODE,
+                      ...(draftThread?.toolOverrides && {
+                        toolOverrides: draftThread.toolOverrides,
+                      }), // fork: skills
                       branch: activeThreadBranch,
                       worktreePath: activeThread.worktreePath,
                       createdAt: activeThread.createdAt,

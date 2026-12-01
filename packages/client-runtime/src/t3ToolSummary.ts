@@ -1,6 +1,7 @@
 import { mFallback, msg } from "gt-i18n";
 import type { MFunctionType } from "gt-i18n/types";
 import type { T3McpToolSummaryAction } from "@t3tools/shared/t3McpToolPresentation";
+import { isForkT3ToolSummaryAction, summarizeForkT3ToolCalls } from "./t3ToolSummary.fork.ts"; // fork: skills
 
 export interface T3ToolSummaryCall {
   readonly input: unknown;
@@ -155,6 +156,8 @@ export function summarizeT3ToolCalls(
       id(asRecord(call.output?.thread)?.threadId) ??
       id(call.input?.threadId),
   );
+  if (isForkT3ToolSummaryAction(action))
+    return { label: summarizeForkT3ToolCalls(action, selected.length, done, resolve), failedCount }; // fork: skills
   let label: string;
   switch (action) {
     case "delegate": {

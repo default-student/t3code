@@ -183,6 +183,7 @@ interface StartThreadBootstrap {
     readonly modelSelection: ModelSelection;
     readonly runtimeMode: RuntimeMode;
     readonly interactionMode: ProviderInteractionMode;
+    readonly toolOverrides?: ThreadToolOverrides; // fork: skills
     readonly branch: string | null;
     readonly worktreePath: string | null;
     readonly createdAt: string;
@@ -881,6 +882,7 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
       modelSelection: input.modelSelection ?? thread.modelSelection,
       runtimeMode: input.runtimeMode,
       interactionMode: input.interactionMode,
+      ...(bootstrap?.toolOverrides === undefined ? {} : { toolOverrides: bootstrap.toolOverrides }), // fork: skills
       workspaceStrategy,
       initialMessage: {
         messageId: input.message.messageId,

@@ -1,0 +1,10 @@
+{
+  "fa9f6547b40509ee": "{count, plural, one {Checked skills {count} time} other {Checked skills {count} times}}",
+  "bde0fdd489d4c574": "{count, plural, one {Tried to check skills {count} time} other {Tried to check skills {count} times}}",
+  "95192677e40f7393": "{count, plural, one {Updated skills {count} time} other {Updated skills {count} times}}",
+  "97addfb8bc6cb88f": "{count, plural, one {Tried to update skills {count} time} other {Tried to update skills {count} times}}",
+  "5ba9aa4175d4965c": "{count, plural, one {Навыки установлены {count} раз} few {Навыки установлены {count} раза} many {Навыки установлены {count} раз} other {Навыки установлены {count} раза}}",
+  "f5fb66293e616534": "{count, plural, one {Попытка установить навыки: {count} раз} few {Попытка установить навыки: {count} раза} many {Попытка установить навыки: {count} раз} other {Попытка установить навыки: {count} раза}}",
+  "c06fc69851054582": "{count, plural, one {Навыки удалены {count} раз} few {Навыки удалены {count} раза} many {Навыки удалены {count} раз} other {Навыки удалены {count} раза}}",
+  "0af78fcce5177598": "{count, plural, one {Попытка удалить навыки: {count} раз} few {Попытка удалить навыки: {count} раза} many {Попытка удалить навыки: {count} раз} other {Попытка удалить навыки: {count} раза}}"
+}

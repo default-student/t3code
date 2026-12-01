@@ -284,7 +284,8 @@ function resolveWorkspaceSnapshotStatus(
   return isProviderWorkspaceSnapshotPending(snapshot) ? "pending" : "complete";
 }
 
-interface ProviderWorkspaceSnapshotRefreshTarget {
+// fork: skills (exported)
+export interface ProviderWorkspaceSnapshotRefreshTarget {
   readonly environmentId: EnvironmentId;
   readonly instanceId: ProviderInstanceId;
   readonly cwd: string;

@@ -1,0 +1,10 @@
+{
+  "fa9f6547b40509ee": "{count, plural, one {Checked skills {count} time} other {Checked skills {count} times}}",
+  "bde0fdd489d4c574": "{count, plural, one {Tried to check skills {count} time} other {Tried to check skills {count} times}}",
+  "95192677e40f7393": "{count, plural, one {Updated skills {count} time} other {Updated skills {count} times}}",
+  "97addfb8bc6cb88f": "{count, plural, one {Tried to update skills {count} time} other {Tried to update skills {count} times}}",
+  "5ba9aa4175d4965c": "{count, plural, other {스킬 {count}회 설치함}}",
+  "f5fb66293e616534": "{count, plural, other {스킬 설치 {count}회 시도함}}",
+  "c06fc69851054582": "{count, plural, other {스킬 {count}회 제거함}}",
+  "0af78fcce5177598": "{count, plural, other {스킬 제거 {count}회 시도함}}"
+}

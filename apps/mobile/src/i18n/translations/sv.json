@@ -1,4 +1,12 @@
 {
+  "fa9f6547b40509ee": "{count, plural, one {Checked skills {count} time} other {Checked skills {count} times}}",
+  "bde0fdd489d4c574": "{count, plural, one {Tried to check skills {count} time} other {Tried to check skills {count} times}}",
+  "95192677e40f7393": "{count, plural, one {Updated skills {count} time} other {Updated skills {count} times}}",
+  "97addfb8bc6cb88f": "{count, plural, one {Tried to update skills {count} time} other {Tried to update skills {count} times}}",
+  "5ba9aa4175d4965c": "{count, plural, one {Installerade färdigheter {count} gång} other {Installerade färdigheter {count} gånger}}",
+  "f5fb66293e616534": "{count, plural, one {Försökte installera färdigheter {count} gång} other {Försökte installera färdigheter {count} gånger}}",
+  "c06fc69851054582": "{count, plural, one {Tog bort färdigheter {count} gång} other {Tog bort färdigheter {count} gånger}}",
+  "0af78fcce5177598": "{count, plural, one {Försökte ta bort färdigheter {count} gång} other {Försökte ta bort färdigheter {count} gånger}}",
   "035aab5e99159bd8": "{count, plural, one {… {hidden} tecken i mitten visas inte.} other {… {hidden} tecken i mitten visas inte.}} Texten slutar med:",
   "4bcfa3b976a421cf": "Sidochatt",
   "23be753133ae6950": "Tråd",

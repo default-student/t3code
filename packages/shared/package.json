@@ -195,6 +195,10 @@
       "types": "./src/agentTools.ts",
       "import": "./src/agentTools.ts"
     },
+    "./agentToolsPatches": {
+      "types": "./src/agentToolsPatches.ts",
+      "import": "./src/agentToolsPatches.ts"
+    },
     "./backgroundActivitySettings": {
       "types": "./src/backgroundActivitySettings.ts",
       "import": "./src/backgroundActivitySettings.ts"

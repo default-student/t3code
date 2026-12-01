@@ -16,6 +16,7 @@ import { writeLocalStorageValue } from "../../hooks/useLocalStorage";
 import type { MessageResolver } from "../../i18n/messages";
 import { commandLabel } from "./KeybindingsSettings.logic";
 import type { ResolvedSettingsScope } from "./settingsScope";
+import { FORK_SETTINGS_SEARCH_ITEMS } from "./settingsSearch.fork"; // fork: skills
 
 export type SettingsPath =
   | "/settings/projects"
@@ -28,6 +29,7 @@ export type SettingsPath =
   | "/settings/keybindings"
   | "/settings/snap-shot"
   | "/settings/providers"
+  | "/settings/tools" // fork: skills
   | "/settings/threads"
   | "/settings/browser"
   | "/settings/devices"
@@ -106,6 +108,7 @@ export const SETTINGS_SECTION_LABELS: Readonly<Record<SettingsPath, string>> = {
   "/settings/keybindings": msg("Keybindings"),
   "/settings/snap-shot": msg("SnapShots"),
   "/settings/providers": msg("Providers"),
+  "/settings/tools": msg("Tools"), // fork: skills
   "/settings/threads": msg("Threads"),
   "/settings/browser": msg("Browser"),
   "/settings/devices": msg("Devices"),
@@ -156,6 +159,7 @@ const ALL_SETTINGS_NAV_GROUPS: ReadonlyArray<SettingsNavGroup> = [
     heading: msg("Agents"),
     paths: [
       "/settings/providers",
+      "/settings/tools", // fork: skills
       "/settings/threads",
       "/settings/browser",
       "/settings/devices",
@@ -1157,6 +1161,7 @@ export const SETTINGS_SEARCH_ITEMS = [
     title: msg("Scheduled tasks"),
     to: "/settings/scheduled-tasks",
   },
+  ...FORK_SETTINGS_SEARCH_ITEMS, // fork: skills
   {
     id: "agent-browser-access",
     title: msg("Agent browser access"),
@@ -1578,6 +1583,7 @@ const SETTINGS_CATEGORY_SCOPES: Readonly<Record<SettingsPath, SettingsSearchScop
   "/settings/snap-shot": null,
   "/settings/keybindings": null,
   "/settings/providers": null,
+  "/settings/tools": null, // fork: skills
   "/settings/threads": null,
   "/settings/browser": null,
   "/settings/devices": null,

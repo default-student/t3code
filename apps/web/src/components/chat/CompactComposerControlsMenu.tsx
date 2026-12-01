@@ -7,11 +7,13 @@ import { ComposerControl, ComposerControlIcon } from "./ComposerControl";
 import { focusRequestedPermission, useComposerMenuProps } from "./composerEventScope";
 import { useComposerMenuState } from "./useComposerMenuState";
 import { ComposerPermissionsSection, type RuntimeModeOption } from "./ComposerFooterControls";
+import { ComposerToolsMenuSection, type ComposerTools } from "./ComposerToolsChip"; // fork: skills
 
 export const CompactComposerControlsMenu = memo(function CompactComposerControlsMenu(props: {
   runtimeMode: RuntimeMode;
   runtimeModeOptions: ReadonlyArray<RuntimeModeOption>;
   showPermissions: boolean;
+  tools?: ComposerTools | null; // fork: skills. The Tools chip's switches, when it overflowed here.
   size?: "sm" | "xs";
   /** Close the portaled popup when its trigger hides. */
   hidden?: boolean;
@@ -50,6 +52,8 @@ export const CompactComposerControlsMenu = memo(function CompactComposerControls
             onRuntimeModeChange={props.onRuntimeModeChange}
           />
         ) : null}
+        {/* fork: skills */}
+        <ComposerToolsMenuSection tools={props.tools} afterPermissions={props.showPermissions} />
       </MenuPopup>
     </Menu>
   );

@@ -6,6 +6,7 @@ import {
   WorkspaceBreadcrumbSeparator,
 } from "../WorkspaceBreadcrumb";
 import { SETTINGS_SECTION_LABELS } from "./settingsSearch";
+import { useToolsBreadcrumbPage } from "./SettingsBreadcrumb.fork"; // fork: skills
 
 const SETTINGS_LABEL = msg("Settings");
 
@@ -24,6 +25,7 @@ export function SettingsBreadcrumb({ pathname }: { pathname: string }) {
   const gt = useGT();
   const m = useMessages();
   const sectionLabel = settingsBreadcrumbLabel(pathname);
+  const toolsPage = useToolsBreadcrumbPage(pathname); // fork: skills
 
   return (
     <WorkspaceBreadcrumb ariaLabel={gt("Settings breadcrumb")}>
@@ -33,8 +35,9 @@ export function SettingsBreadcrumb({ pathname }: { pathname: string }) {
           <WorkspaceBreadcrumbSeparator />
         </>
       ) : null}
+      {toolsPage?.parent /* fork: skills */}
       <WorkspaceBreadcrumbItem current className="truncate">
-        {m(sectionLabel ?? SETTINGS_LABEL)}
+        {toolsPage?.name ?? m(sectionLabel ?? SETTINGS_LABEL) /* fork: skills */}
       </WorkspaceBreadcrumbItem>
     </WorkspaceBreadcrumb>
   );
