@@ -82,7 +82,7 @@ jobs:
           UPSTREAM_TAG: ${{ inputs.upstream_tag }}
         run: |
           shopt -s nullglob
-          assets=(release/*.AppImage release/*.yml release/*.blockmap)
+          assets=(release/*.AppImage release/latest*.yml release/*.blockmap)
           if (( ${#assets[@]} == 0 )); then
             echo "No release assets found." >&2
             exit 1
