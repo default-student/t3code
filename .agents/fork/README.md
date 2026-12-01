@@ -60,15 +60,32 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
 
 ## Generierte Dateien
 
-- `apps/web/src/routeTree.gen.ts`: Upstream-Version nehmen, dann neu erzeugen lassen. Das
-  TanStack-Router-Plugin schreibt die Datei bei `vp build` in `apps/web` (oder beim Start des
-  Dev-Servers) neu und nimmt `routes/_chat.settings.tools.tsx` wieder auf.
+- `apps/web/src/routeTree.gen.ts`: Upstream-Version nehmen, dann
+  `node .agents/fork/regenerate-route-tree.mjs`. Das nimmt `routes/_chat.settings.tools.tsx`
+  wieder auf, ohne Build.
 - `pnpm-lock.yaml`: Upstream-Version nehmen (`git checkout --theirs pnpm-lock.yaml`), dann `vp i`.
 - i18n-Kataloge (`apps/{web,mobile}/src/i18n/translations/*.json`): Upstream-Version nehmen, dann
   `node .agents/fork/regenerate-fork-i18n.mjs`. Das Skript setzt die Fork-Schlüssel aus
   `.agents/fork/i18n/<app>/<locale>.json` oben auf den Upstream-Katalog und ist idempotent.
   `--check` prüft nur. Neue Fork-Texte: `vp run i18n:generate` in `apps/web`, übersetzen, dann
   `node .agents/fork/regenerate-fork-i18n.mjs save` speichert sie im Fork-Speicher.
+
+## Automatik auf GitHub
+
+- `.github/workflows/fork-upstream-sync.yml` läuft stündlich. Gibt es ein neues stabiles
+  Upstream-Release, führt es `.agents/fork/sync-upstream.sh <tag>` aus:
+  - Merge-Commit, generierte Dateien (Lockfile, `routeTree.gen.ts`, i18n-Kataloge) und
+    `agentContextBudget.json` werden automatisch aufgelöst.
+  - Andere Konflikte: Issue „Upstream <tag>: Merge-Konflikte“, nichts wird gepusht.
+  - Konfliktfrei, aber Typecheck oder Tests rot: Pull Request aus `sync/<tag>`.
+  - Alles grün: Push auf `fork/main` und Start von `fork-release.yml`.
+- `.github/workflows/fork-release.yml` baut die Linux-AppImage als Version `<upstream>-fork.<n>`
+  und veröffentlicht sie als Release dieses Repos. Der Updater der App liest dieses Repo.
+- Das Secret `FORK_SYNC_TOKEN` (Fine-grained Token, nur dieses Repo, Contents und Workflows
+  schreiben) ist nötig, weil `GITHUB_TOKEN` keine Upstream-Commits pushen darf, die Workflows
+  ändern.
+- Die Upstream-Workflows sind im Fork deaktiviert (`gh workflow disable`), nur die beiden
+  `fork-*`-Workflows laufen.
 
 ## Upstream übernehmen
 

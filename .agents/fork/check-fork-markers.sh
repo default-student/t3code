@@ -54,6 +54,11 @@ EXPECTED=(
 
 # Files the fork owns outright; upstream does not have them.
 FORK_FILES=(
+  .agents/fork/sync-upstream.sh
+  .agents/fork/regenerate-route-tree.mjs
+  .agents/fork/regenerate-fork-i18n.mjs
+  .github/workflows/fork-upstream-sync.yml
+  .github/workflows/fork-release.yml
   apps/server/src/auth/RpcAuthorization.fork.test.ts
   apps/server/src/auth/RpcAuthorization.fork.ts
   apps/server/src/cli/skillsCli.ts

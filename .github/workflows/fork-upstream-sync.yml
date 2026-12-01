@@ -1,0 +1,142 @@
+# Fork only: merges each new upstream stable release into fork/main.
+# Clean merges that pass the checks are pushed and released as an AppImage.
+# Conflicts open an issue; failing checks open a pull request from sync/<tag>.
+name: Fork upstream sync
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Upstream tag to merge (default is the latest stable release)
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: fork-upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.repository == 'default-student/t3code'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Resolve upstream tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          tag="$INPUT_TAG"
+          if [[ -z "$tag" ]]; then
+            tag="$(gh api repos/pingdotgg/t3code/releases/latest --jq .tag_name)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+      # A personal token with the workflow permission is needed to push upstream commits that
+      # touch .github/workflows. Without it the push falls back to GITHUB_TOKEN.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: fork/main
+          fetch-depth: 0
+          token: ${{ secrets.FORK_SYNC_TOKEN || github.token }}
+
+      - name: Check whether the tag is new
+        id: check
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          git remote add upstream https://github.com/pingdotgg/t3code.git
+          git fetch --no-tags upstream "refs/tags/$TAG:refs/tags/$TAG"
+          if git merge-base --is-ancestor "$TAG" HEAD; then
+            echo "fork/main already contains $TAG."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup dependencies
+        if: steps.check.outputs.new == 'true'
+        uses: ./.github/actions/setup-ci-deps
+
+      - name: Merge upstream
+        id: merge
+        if: steps.check.outputs.new == 'true'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          set +e
+          bash .agents/fork/sync-upstream.sh "$TAG"
+          status=$?
+          set -e
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          if [[ $status -ne 0 && $status -ne 2 ]]; then exit $status; fi
+
+      - name: Report conflicts
+        if: steps.check.outputs.new == 'true' && steps.merge.outputs.status == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          title="Upstream $TAG: Merge-Konflikte"
+          if gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number' | grep -q .; then
+            echo "Issue already open."
+            exit 0
+          fi
+          {
+            echo "Der automatische Merge von \`$TAG\` hat Konflikte in diesen Dateien:"
+            echo
+            sed 's/^/- `/; s/$/`/' "$(git rev-parse --git-dir)/sync-conflicts"
+            echo
+            echo "Lokal lösen: \`git fetch upstream --tags && .agents/fork/sync-upstream.sh $TAG\`, dann die Dateien bereinigen, \`git commit\` und pushen. Ablauf: \`.agents/fork/README.md\`."
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          } > issue.md
+          gh issue create --title "$title" --body-file issue.md
+
+      - name: Typecheck and tests
+        id: verify
+        if: steps.check.outputs.new == 'true' && steps.merge.outputs.status == '0'
+        continue-on-error: true
+        run: |
+          vp run typecheck
+          (cd packages/contracts && vp test run)
+          (cd packages/shared && vp test run)
+          (cd packages/client-runtime && vp test run)
+          (cd apps/web && vp test run --project unit)
+          (cd apps/server && vp test run src/skills src/mcpServers src/mcp src/serverSettings.test.ts src/auth src/ws.test.ts)
+
+      - name: Push to fork/main and release
+        if: steps.check.outputs.new == 'true' && steps.merge.outputs.status == '0' && steps.verify.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          git push origin HEAD:fork/main
+          gh workflow run fork-release.yml --ref fork/main -f upstream_tag="$TAG"
+
+      - name: Open pull request for failing checks
+        if: steps.check.outputs.new == 'true' && steps.merge.outputs.status == '0' && steps.verify.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          branch="sync/$TAG"
+          git push --force origin "HEAD:refs/heads/$branch"
+          if gh pr list --head "$branch" --state open --json number --jq '.[0].number' | grep -q .; then
+            exit 0
+          fi
+          gh pr create --base fork/main --head "$branch" \
+            --title "Upstream $TAG übernehmen (Prüfungen fehlgeschlagen)" \
+            --body "Der Merge von \`$TAG\` war konfliktfrei, aber Typecheck oder Tests schlagen fehl: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Nach dem Fix nicht squashen, sondern mit Merge-Commit übernehmen."
+          exit 1

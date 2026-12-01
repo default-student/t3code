@@ -1,0 +1,93 @@
+# Fork only: builds the Linux AppImage from fork/main and publishes it as a GitHub release
+# of this repository. The app's updater reads its feed from GITHUB_REPOSITORY, so installed
+# fork builds update from this repository, not from upstream.
+name: Fork release
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_tag:
+        description: Upstream tag the build is based on, for example v0.1.14
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fork-release
+  cancel-in-progress: false
+
+jobs:
+  appimage:
+    if: github.repository == 'default-student/t3code'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: fork/main
+          fetch-depth: 0
+
+      - name: Resolve version
+        id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+        run: |
+          base="${UPSTREAM_TAG#v}"
+          base="${base%%-*}"
+          count="$(gh release list --limit 200 --json tagName --jq "[.[] | select(.tagName | startswith(\"v$base-fork.\"))] | length")"
+          version="$base-fork.$((count + 1))"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Building $version"
+
+      - name: Setup dependencies
+        uses: ./.github/actions/setup-ci-deps
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: stable
+          targets: x86_64-unknown-linux-gnu
+
+      - name: Install Linux build packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y patchelf libsecret-1-dev pkg-config libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libwayland-dev wayland-protocols libdbus-1-dev
+
+      - name: Align package versions
+        run: node scripts/update-release-package-versions.ts "${{ steps.version.outputs.version }}"
+
+      # Public client configuration that upstream ships in .env.example.
+      - name: Load public relay configuration
+        run: |
+          for name in CLERK_PUBLISHABLE_KEY CLERK_JWT_TEMPLATE CLERK_CLI_OAUTH_CLIENT_ID RELAY_URL; do
+            value="$(sed -n "s|^T3CODE_$name=||p" .env.example)"
+            [[ -n "$value" ]] && echo "T3CODE_$name=$value" >> "$GITHUB_ENV"
+          done
+
+      - name: Build AppImage
+        env:
+          T3CODE_DESKTOP_UPDATE_REPOSITORY: ${{ github.repository }}
+        run: |
+          vp run dist:desktop:artifact \
+            --platform linux --target AppImage --arch x64 \
+            --build-version "${{ steps.version.outputs.version }}" --verbose
+          ls -la release
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+        run: |
+          shopt -s nullglob
+          assets=(release/*.AppImage release/*.yml release/*.blockmap)
+          if (( ${#assets[@]} == 0 )); then
+            echo "No release assets found." >&2
+            exit 1
+          fi
+          gh release create "v$VERSION" "${assets[@]}" \
+            --target fork/main \
+            --title "T3 Code Fork $VERSION" \
+            --notes "Basis: upstream \`$UPSTREAM_TAG\`. Enthält die Fork-Änderungen aus \`.agents/fork/README.md\` (Ordner in der Sidebar, Skills-Verwaltung)."
