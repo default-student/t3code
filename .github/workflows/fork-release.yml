@@ -53,7 +53,7 @@ jobs:
       - name: Install Linux build packages
         run: |
           sudo apt-get update
-          sudo apt-get install -y patchelf libsecret-1-dev pkg-config libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libwayland-dev wayland-protocols libdbus-1-dev
+          sudo apt-get install -y imagemagick build-essential patchelf libsecret-1-dev pkg-config libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libwayland-dev wayland-protocols libdbus-1-dev
 
       - name: Align package versions
         run: node scripts/update-release-package-versions.ts "${{ steps.version.outputs.version }}"
