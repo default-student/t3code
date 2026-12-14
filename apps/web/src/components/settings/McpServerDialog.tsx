@@ -1,9 +1,13 @@
-import type { McpServerConfig, McpServerTransport } from "@t3tools/contracts";
-import { T, useGT, useMessages, Var } from "gt-react";
-import { LockIcon, LockOpenIcon, PlusIcon, XIcon } from "lucide-react";
-import { useId, useState } from "react";
+import type { AgentMcpServer, EnvironmentId, McpServerConfig } from "@t3tools/contracts";
+import { T, useGT, useMessages } from "gt-react";
+import { PlusIcon, XIcon } from "lucide-react";
+import { useId, useRef, useState } from "react";
 
+import { formatEnvironmentQueryError } from "../../state/query";
+import { serverEnvironment } from "../../state/server";
+import { useAtomCommand } from "../../state/use-atom-command";
 import { Button } from "../ui/button";
+import { Checkbox } from "../ui/checkbox";
 import {
   Dialog,
   DialogDescription,
@@ -16,376 +20,535 @@ import {
 import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Textarea } from "../ui/textarea";
-import { Toggle, ToggleGroup } from "../ui/toggle-group";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { ToggleGroup, ToggleGroupItem } from "../ui/toggle-group";
+import { toastManager } from "../ui/toast";
 import {
-  EMPTY_MCP_SERVER_DRAFT,
-  mcpServerDraftFrom,
+  configOf,
+  draftOf,
+  draftProblem,
+  keepsSavedValue,
+  newVariableDraft,
   type McpServerDraft,
-  mcpServerFromDraft,
+  type McpServerDraftProblem,
   type McpVariableDraft,
-  nextMcpVariableDraftId,
-  parseMcpServerJson,
-} from "./toolsSettings.logic";
+} from "./mcpServerForm.logic";
 
-/**
- * Add or edit one MCP server. Pasting the JSON snippet from a vendor's docs
- * fills the form; secrets in env vars and headers default to sensitive, so
- * they are stored on the environment's secret store and never sent back.
- */
-export function McpServerDialog({
-  open,
-  onOpenChange,
-  scopeLabel,
-  initial,
-  takenNames,
-  onSave,
-}: {
-  readonly open: boolean;
-  readonly onOpenChange: (open: boolean) => void;
-  /** Where the server is saved, e.g. "This Mac" or a project name. */
-  readonly scopeLabel: string;
-  readonly initial: { readonly name: string; readonly config: McpServerConfig } | null;
-  readonly takenNames: ReadonlySet<string>;
-  readonly onSave: (server: { name: string; transport: McpServerTransport }) => void;
+type Mode =
+  | { readonly kind: "add" }
+  | { readonly kind: "edit"; readonly name: string; readonly config: McpServerConfig }
+  | { readonly kind: "import"; readonly name: string; readonly server: AgentMcpServer };
+
+/** Adding, editing and importing an environment's MCP servers, which every agent there gets. */
+export function useMcpServerDialog(options: {
+  readonly environmentId: EnvironmentId;
+  /** The environment's server names. */
+  readonly names: ReadonlySet<string>;
+  /** After a server is added, by hand or from an agent's config. */
+  readonly onAdded?: (name: string, config: McpServerConfig) => void;
 }) {
-  const id = useId();
-  const gt = useGT();
-  const resolve = useMessages();
-  const [draft, setDraft] = useState<McpServerDraft>(() =>
-    initial ? mcpServerDraftFrom(initial.name, initial.config) : EMPTY_MCP_SERVER_DRAFT,
-  );
-  const [paste, setPaste] = useState("");
-  const [pasteError, setPasteError] = useState(false);
-  const [attempted, setAttempted] = useState(false);
-  const result = mcpServerFromDraft(draft, takenNames, initial?.name ?? null, resolve);
-  const error = attempted && !result.ok ? result : null;
-
-  const update = (patch: Partial<McpServerDraft>) =>
-    setDraft((current) => ({ ...current, ...patch }));
-  const variablesKey = draft.type === "stdio" ? "env" : "headers";
-  const variables = draft[variablesKey];
-  const setVariables = (next: ReadonlyArray<McpVariableDraft>) => update({ [variablesKey]: next });
-
-  const applyPaste = (text: string) => {
-    setPaste(text);
-    if (text.trim().length === 0) {
-      setPasteError(false);
-      return;
-    }
-    const parsed = parseMcpServerJson(text);
-    setPasteError(parsed === null);
-    if (parsed !== null) {
-      setDraft((current) => ({ ...parsed, name: parsed.name || current.name }));
-    }
-  };
-
-  const save = () => {
-    setAttempted(true);
-    if (!result.ok) return;
-    onSave({ name: result.name, transport: result.transport });
-  };
-
-  return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogPopup className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle>
-            {initial ? gt("Edit {name}", { name: initial.name }) : gt("Add MCP server")}
-          </DialogTitle>
-          <DialogDescription>
-            <T>
-              Saved for <Var>{scopeLabel}</Var>. Agents get it in their next session.
-            </T>
-          </DialogDescription>
-        </DialogHeader>
-        <DialogPanel>
-          <form
-            className="grid gap-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              save();
-            }}
-          >
-            {initial === null ? (
-              <div className="grid gap-1.5">
-                <Label htmlFor={`${id}-paste`}>
-                  <T>Paste config (optional)</T>
-                </Label>
-                <Textarea
-                  id={`${id}-paste`}
-                  size="sm"
-                  rows={3}
-                  // oxlint-disable-next-line t3code/no-untranslated-copy -- example JSON config
-                  placeholder={'{ "linear": { "url": "https://mcp.linear.app/mcp" } }'}
-                  value={paste}
-                  onChange={(event) => applyPaste(event.target.value)}
-                  spellCheck={false}
-                />
-                {pasteError ? (
-                  <p className="text-xs text-destructive-foreground">
-                    <T>Couldn't find a server in that JSON. Fill in the fields below instead.</T>
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-            <div className="grid gap-1.5">
-              <Label htmlFor={`${id}-name`}>
-                <T context="MCP server name field">Name</T>
-              </Label>
-              <Input
-                id={`${id}-name`}
-                font="mono"
-                placeholder="linear"
-                value={draft.name}
-                onChange={(event) => update({ name: event.target.value.toLowerCase() })}
-                aria-invalid={error?.field === "name" || undefined}
-                autoFocus={initial !== null}
-                spellCheck={false}
-              />
-              {error?.field === "name" ? (
-                <p className="text-xs text-destructive-foreground">{error.message}</p>
-              ) : null}
-            </div>
-            <div className="grid gap-1.5">
-              <Label>
-                <T context="MCP server transport type field">Type</T>
-              </Label>
-              <ToggleGroup
-                aria-label={gt("Server type")}
-                variant="segmented"
-                value={[draft.type]}
-                onValueChange={(next) => {
-                  const value = next[0];
-                  if (value === "stdio" || value === "http") update({ type: value });
-                }}
-              >
-                <Toggle value="stdio">
-                  <T context="MCP server type that runs a local command">Command</T>
-                </Toggle>
-                <Toggle value="http">URL</Toggle>
-              </ToggleGroup>
-            </div>
-            {draft.type === "stdio" ? (
-              <>
-                <div className="grid gap-1.5">
-                  <Label htmlFor={`${id}-command`}>
-                    <T context="field for the command that starts an MCP server">Command</T>
-                  </Label>
-                  <Input
-                    id={`${id}-command`}
-                    font="mono"
-                    placeholder="npx"
-                    value={draft.command}
-                    onChange={(event) => update({ command: event.target.value })}
-                    aria-invalid={error?.field === "command" || undefined}
-                    spellCheck={false}
-                  />
-                  {error?.field === "command" ? (
-                    <p className="text-xs text-destructive-foreground">{error.message}</p>
-                  ) : null}
-                </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor={`${id}-args`}>
-                    <T context="command-line arguments field">Arguments</T>
-                  </Label>
-                  <Input
-                    id={`${id}-args`}
-                    font="mono"
-                    placeholder="-y @playwright/mcp@latest"
-                    value={draft.args}
-                    onChange={(event) => update({ args: event.target.value })}
-                    spellCheck={false}
-                  />
-                </div>
-              </>
-            ) : (
-              <div className="grid gap-1.5">
-                <Label htmlFor={`${id}-url`}>URL</Label>
-                <Input
-                  id={`${id}-url`}
-                  font="mono"
-                  placeholder="https://mcp.example.com/mcp"
-                  value={draft.url}
-                  onChange={(event) => update({ url: event.target.value })}
-                  aria-invalid={error?.field === "url" || undefined}
-                  spellCheck={false}
-                />
-                {error?.field === "url" ? (
-                  <p className="text-xs text-destructive-foreground">{error.message}</p>
-                ) : null}
-              </div>
-            )}
-            <VariablesEditor
-              label={
-                draft.type === "stdio"
-                  ? gt("Environment variables")
-                  : gt("Headers", { $context: "HTTP headers" })
-              }
-              // oxlint-disable-next-line t3code/no-untranslated-copy -- example env var and HTTP header names
-              namePlaceholder={draft.type === "stdio" ? "API_KEY" : "Authorization"}
-              variables={variables}
-              onChange={setVariables}
-            />
-          </form>
-        </DialogPanel>
-        <DialogFooter variant="bare">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            <T>Cancel</T>
-          </Button>
-          <Button onClick={save}>
-            {initial ? gt("Save", { $context: "verb" }) : gt("Add server")}
-          </Button>
-        </DialogFooter>
+  const [session, setSession] = useState<{ readonly mode: Mode; readonly id: number } | null>(null);
+  // Never reset, so a save that finishes late can't match a dialog opened after it.
+  const sessions = useRef(0);
+  const open = (mode: Mode) => setSession({ mode, id: ++sessions.current });
+  const dialog = (
+    <Dialog
+      open={session !== null}
+      onOpenChange={(next) => {
+        if (!next) setSession(null);
+      }}
+    >
+      <DialogPopup className="max-w-xl">
+        {session === null ? null : (
+          <McpServerForm
+            key={session.id}
+            mode={session.mode}
+            environmentId={options.environmentId}
+            names={options.names}
+            {...(options.onAdded === undefined ? {} : { onAdded: options.onAdded })}
+            // A save that finishes after this dialog was replaced leaves the new one open.
+            onClose={() => setSession((current) => (current?.id === session.id ? null : current))}
+          />
+        )}
       </DialogPopup>
     </Dialog>
   );
+  return {
+    add: () => open({ kind: "add" }),
+    edit: (name: string, config: McpServerConfig) => open({ kind: "edit", name, config }),
+    importServer: (server: AgentMcpServer, name: string) => open({ kind: "import", name, server }),
+    dialog,
+  };
 }
 
-function VariablesEditor({
-  label,
-  namePlaceholder,
-  variables,
-  onChange,
+function initialDraft(mode: Mode): McpServerDraft {
+  switch (mode.kind) {
+    case "add":
+      return draftOf("");
+    case "edit":
+      return draftOf(mode.name, mode.config.transport);
+    case "import":
+      return draftOf(mode.name, mode.server.transport);
+  }
+}
+
+function McpServerForm({
+  mode,
+  environmentId,
+  names,
+  onAdded,
+  onClose,
 }: {
-  readonly label: string;
-  readonly namePlaceholder: string;
-  readonly variables: ReadonlyArray<McpVariableDraft>;
-  readonly onChange: (next: ReadonlyArray<McpVariableDraft>) => void;
+  readonly mode: Mode;
+  readonly environmentId: EnvironmentId;
+  readonly names: ReadonlySet<string>;
+  readonly onAdded?: (name: string, config: McpServerConfig) => void;
+  readonly onClose: () => void;
 }) {
   const gt = useGT();
-  const update = (id: string, patch: Partial<McpVariableDraft>) =>
-    onChange(
-      variables.map((variable) =>
-        variable.id === id
-          ? {
-              ...variable,
-              ...patch,
-              // Typing a value replaces a stored secret; clearing it again
-              // while still secret brings the stored one back.
-              ...(patch.value !== undefined
-                ? {
-                    stored:
-                      patch.value.length === 0 &&
-                      (patch.sensitive ?? variable.sensitive) &&
-                      variable.storedName !== undefined,
-                  }
-                : {}),
-            }
-          : variable,
+  const m = useMessages();
+  const formId = useId();
+  const save = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
+  const signOut = useAtomCommand(serverEnvironment.mcpGatewaySignOut, { reportFailure: false });
+  const [draft, setDraft] = useState(() => initialDraft(mode));
+  const [attempted, setAttempted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
+  const taken = new Set([...names].filter((name) => mode.kind !== "edit" || name !== mode.name));
+  // Another client or an agent can remove the server while this is open, and saving would add it
+  // back. Once gone it stays gone, so a replacement with the same name is never overwritten.
+  const [removed, setRemoved] = useState(false);
+  if (!removed && mode.kind === "edit" && !names.has(mode.name)) setRemoved(true);
+  const problem = attempted ? draftProblem(draft, taken) : undefined;
+
+  const update = (patch: Partial<McpServerDraft>) =>
+    setDraft((current) => ({ ...current, ...patch }));
+  const updateVariable = (id: number, patch: Partial<McpVariableDraft>) =>
+    update({
+      variables: draft.variables.map((variable) =>
+        variable.id === id ? { ...variable, ...patch } : variable,
       ),
-    );
+    });
+
+  const submit = async () => {
+    setAttempted(true);
+    if (removed || draftProblem(draft, taken) !== undefined) return;
+    const name = draft.name.trim();
+    const config = configOf(draft, mode.kind === "edit" ? mode.config : undefined);
+    setSaving(true);
+    setFailure(null);
+    // T3's sign-in belongs to the server's address: a new one would strand the old grant, out of
+    // reach of Sign out and Remove, and moving back would revive it. So it goes first.
+    const previous = mode.kind === "edit" ? mode.config.transport : undefined;
+    const moved =
+      previous?.type === "http" &&
+      (config.transport.type !== "http" || config.transport.url !== previous.url);
+    const signedOut = moved ? await signOut({ environmentId, input: { server: name } }) : undefined;
+    const result =
+      signedOut?._tag === "Failure"
+        ? signedOut
+        : await save({
+            environmentId,
+            input: { patch: { mcpServers: { [name]: config } } },
+          });
+    setSaving(false);
+    if (result._tag === "Failure") {
+      setFailure(formatEnvironmentQueryError(result.cause, m));
+      return;
+    }
+    onClose();
+    if (mode.kind !== "edit") onAdded?.(name, config);
+    toastManager.add({
+      type: "success",
+      title: mode.kind === "edit" ? gt`Saved ${{ server: name }}` : gt`Added ${{ server: name }}`,
+    });
+  };
+
+  const http = draft.kind === "http";
   return (
-    <div className="grid gap-1.5">
-      <div className="flex items-center justify-between">
-        <Label>{label}</Label>
-        <Button
-          type="button"
-          size="xs"
-          variant="ghost"
-          onClick={() =>
-            onChange([
-              ...variables,
-              { id: nextMcpVariableDraftId(), name: "", value: "", sensitive: true, stored: false },
-            ])
-          }
+    <>
+      <DialogHeader>
+        <DialogTitle>
+          {mode.kind === "add"
+            ? gt`Add an MCP server`
+            : mode.kind === "edit"
+              ? gt`Edit ${{ server: mode.name }}`
+              : gt`Add ${{ server: mode.name }} to T3 Code`}
+        </DialogTitle>
+        <DialogDescription>
+          {mode.kind === "import" ? (
+            <T>Every agent gets it from T3 Code. The agent's own config stays as it is.</T>
+          ) : (
+            <T>Every agent in this environment gets it.</T>
+          )}
+        </DialogDescription>
+      </DialogHeader>
+      <DialogPanel>
+        <form
+          id={formId}
+          className="grid gap-4"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            void submit();
+          }}
         >
-          <PlusIcon className="size-3" aria-hidden />
-          <T context="verb, adds an env var or header row">Add</T>
-        </Button>
-      </div>
-      {variables.length === 0 ? null : (
-        <div className="grid gap-1.5">
-          {variables.map((variable, index) => (
-            <div key={variable.id} className="flex min-w-0 items-center gap-1.5">
+          <Field label={<T>Name</T>} problem={problem?.field === "name" ? problem : undefined}>
+            <Input
+              value={draft.name}
+              disabled={mode.kind === "edit"}
+              autoComplete="off"
+              spellCheck={false}
+              aria-invalid={problem?.field === "name"}
+              onChange={(event) => update({ name: event.target.value })}
+            />
+          </Field>
+          {mode.kind === "add" ? (
+            <ToggleGroup
+              aria-label={gt`How T3 Code reaches it`}
+              value={[draft.kind]}
+              onValueChange={(values) => {
+                const kind = values[0];
+                if (kind === "stdio" || kind === "http") update({ kind });
+              }}
+            >
+              <ToggleGroupItem value="stdio">
+                <T>Command</T>
+              </ToggleGroupItem>
+              <ToggleGroupItem value="http">
+                <T>URL</T>
+              </ToggleGroupItem>
+            </ToggleGroup>
+          ) : null}
+          {http ? (
+            <Field label={<T>URL</T>} problem={problem?.field === "url" ? problem : undefined}>
               <Input
-                size="sm"
-                font="mono"
-                className="w-36 shrink-0"
-                placeholder={namePlaceholder}
-                value={variable.name}
-                onChange={(event) => update(variable.id, { name: event.target.value })}
-                aria-label={gt("{label} name {position}", { label, position: index + 1 })}
-                spellCheck={false}
-              />
-              <Input
-                size="sm"
-                font="mono"
-                className="min-w-0 flex-1"
-                type={variable.sensitive ? "password" : undefined}
+                value={draft.url}
+                inputMode="url"
                 autoComplete="off"
-                placeholder={
-                  variable.stored
-                    ? gt("Stored secret, type to replace")
-                    : gt("value", { $context: "placeholder for an env var or header value" })
-                }
-                value={variable.value}
-                onChange={(event) => update(variable.id, { value: event.target.value })}
-                aria-label={gt("{label} value {position}", { label, position: index + 1 })}
                 spellCheck={false}
+                placeholder="https://"
+                aria-invalid={problem?.field === "url"}
+                onChange={(event) => update({ url: event.target.value })}
               />
-              <Tooltip>
-                <TooltipTrigger
-                  render={
-                    <Button
-                      type="button"
-                      size="icon-micro"
-                      variant="ghost-muted"
-                      aria-pressed={variable.sensitive}
-                      aria-label={
-                        variable.name
-                          ? gt("Mark {name} as secret", { name: variable.name })
-                          : gt("Mark {label} {position} as secret", {
-                              label,
-                              position: index + 1,
-                            })
-                      }
-                      onClick={() =>
-                        update(variable.id, {
-                          sensitive: !variable.sensitive,
-                          // Plain text needs a real value, so a stored secret is
-                          // set aside while the variable is plain and comes back
-                          // when it is marked secret again with nothing typed.
-                          stored:
-                            !variable.sensitive &&
-                            variable.storedName !== undefined &&
-                            variable.value.length === 0,
-                        })
-                      }
-                    />
-                  }
-                >
-                  {variable.sensitive ? (
-                    <LockIcon className="size-3" />
-                  ) : (
-                    <LockOpenIcon className="size-3" />
-                  )}
-                </TooltipTrigger>
-                <TooltipPopup side="top">
-                  {variable.sensitive ? (
-                    <T>Secret, kept on the server</T>
-                  ) : (
-                    <T context="a value stored unencrypted, not as a secret">Plain text</T>
-                  )}
-                </TooltipPopup>
-              </Tooltip>
+            </Field>
+          ) : (
+            <>
+              <Field
+                label={<T>Command</T>}
+                problem={problem?.field === "command" ? problem : undefined}
+              >
+                <Input
+                  value={draft.command}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="npx"
+                  aria-invalid={problem?.field === "command"}
+                  onChange={(event) => update({ command: event.target.value })}
+                />
+              </Field>
+              <Field label={<T>Arguments, one per line</T>}>
+                <Textarea
+                  value={draft.args}
+                  rows={3}
+                  spellCheck={false}
+                  onChange={(event) => update({ args: event.target.value })}
+                />
+              </Field>
+            </>
+          )}
+          <div className="grid gap-2">
+            <div className="flex items-center justify-between gap-2">
+              <Label render={<span />}>
+                {http ? <T>Headers</T> : <T>Environment variables</T>}
+              </Label>
               <Button
                 type="button"
-                size="icon-micro"
-                variant="ghost-destructive"
-                aria-label={
-                  variable.name
-                    ? gt("Remove {name}", { name: variable.name })
-                    : gt("Remove {label} {position}", { label, position: index + 1 })
-                }
-                onClick={() => onChange(variables.filter((entry) => entry.id !== variable.id))}
+                size="sm"
+                variant="outline"
+                onClick={() => update({ variables: [...draft.variables, newVariableDraft()] })}
               >
-                <XIcon className="size-3" />
+                <PlusIcon aria-hidden />
+                {http ? <T>Add header</T> : <T>Add variable</T>}
               </Button>
             </div>
-          ))}
-        </div>
-      )}
+            {draft.variables.map((variable) => (
+              <VariableRow
+                key={variable.id}
+                variable={variable}
+                http={http}
+                problem={
+                  problem?.field === "variable" && problem.id === variable.id ? problem : undefined
+                }
+                onChange={(patch) => updateVariable(variable.id, patch)}
+                onRemove={() =>
+                  update({ variables: draft.variables.filter(({ id }) => id !== variable.id) })
+                }
+              />
+            ))}
+            <p className="text-xs text-muted-foreground">
+              <T>
+                Write <code>{"${NAME}"}</code> to read a value from the environment's variables
+                instead of saving it here.
+              </T>
+            </p>
+          </div>
+          {http ? (
+            <div className="grid gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Label render={<span />}>
+                  <T>Client registration</T>
+                </Label>
+                <ToggleGroup
+                  aria-label={gt`Client registration`}
+                  value={[draft.oauth.manual ? "manual" : "automatic"]}
+                  onValueChange={(values) => {
+                    const choice = values[0];
+                    if (choice === "automatic" || choice === "manual") {
+                      update({ oauth: { ...draft.oauth, manual: choice === "manual" } });
+                    }
+                  }}
+                >
+                  <ToggleGroupItem value="automatic">
+                    <T>Automatic</T>
+                  </ToggleGroupItem>
+                  <ToggleGroupItem value="manual">
+                    <T>Manual</T>
+                  </ToggleGroupItem>
+                </ToggleGroup>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {draft.oauth.manual ? (
+                  <T>
+                    Use a client you registered with the server, for servers such as Google's that
+                    don't let T3 Code register one.
+                  </T>
+                ) : (
+                  <T>
+                    T3 Code registers a client itself when the server signs in with OAuth and allows
+                    it.
+                  </T>
+                )}
+              </p>
+              {draft.oauth.manual ? (
+                <>
+                  <Field
+                    label={<T>Client ID</T>}
+                    problem={problem?.field === "clientId" ? problem : undefined}
+                  >
+                    <Input
+                      value={draft.oauth.clientId}
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-invalid={problem?.field === "clientId"}
+                      onChange={(event) =>
+                        update({ oauth: { ...draft.oauth, clientId: event.target.value } })
+                      }
+                    />
+                  </Field>
+                  <Field label={<T>Client secret</T>}>
+                    <Input
+                      type="password"
+                      value={draft.oauth.clientSecret}
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder={
+                        draft.oauth.secretSaved
+                          ? gt`Saved. Type to replace it.`
+                          : gt`Only if the client has one`
+                      }
+                      onChange={(event) =>
+                        update({ oauth: { ...draft.oauth, clientSecret: event.target.value } })
+                      }
+                    />
+                  </Field>
+                  <Field
+                    label={<T>Issuer, if not the server's own</T>}
+                    problem={problem?.field === "issuer" ? problem : undefined}
+                  >
+                    <Input
+                      value={draft.oauth.issuer}
+                      inputMode="url"
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder="https://"
+                      aria-invalid={problem?.field === "issuer"}
+                      onChange={(event) =>
+                        update({ oauth: { ...draft.oauth, issuer: event.target.value } })
+                      }
+                    />
+                  </Field>
+                  <Field
+                    label={<T>Token endpoint, if not on the issuer's address</T>}
+                    problem={problem?.field === "tokenEndpoint" ? problem : undefined}
+                  >
+                    <Input
+                      value={draft.oauth.tokenEndpoint}
+                      inputMode="url"
+                      autoComplete="off"
+                      spellCheck={false}
+                      placeholder="https://"
+                      aria-invalid={problem?.field === "tokenEndpoint"}
+                      onChange={(event) =>
+                        update({ oauth: { ...draft.oauth, tokenEndpoint: event.target.value } })
+                      }
+                    />
+                  </Field>
+                </>
+              ) : null}
+            </div>
+          ) : null}
+          {mode.kind === "import" && mode.server.dropped.length > 0 ? (
+            <p className="text-xs text-muted-foreground">
+              {gt`T3 Code doesn't keep these settings: ${{ settings: mode.server.dropped.join(", ") }}.`}
+            </p>
+          ) : null}
+          {removed ? (
+            <p role="alert" className="text-sm text-destructive-foreground">
+              <T>This MCP server no longer exists.</T>
+            </p>
+          ) : null}
+          {failure !== null ? (
+            <p role="alert" className="text-sm text-destructive-foreground">
+              {failure}
+            </p>
+          ) : null}
+        </form>
+      </DialogPanel>
+      <DialogFooter variant="bare">
+        <Button variant="outline" onClick={onClose}>
+          <T>Cancel</T>
+        </Button>
+        <Button type="submit" form={formId} disabled={saving || removed} aria-busy={saving}>
+          {mode.kind === "edit" ? <T>Save</T> : <T>Add server</T>}
+        </Button>
+      </DialogFooter>
+    </>
+  );
+}
+
+function Field({
+  label,
+  problem,
+  children,
+}: {
+  readonly label: React.ReactNode;
+  readonly problem?: McpServerDraftProblem | undefined;
+  readonly children: React.ReactNode;
+}) {
+  return (
+    <label className="grid gap-1.5 text-sm">
+      <span className="font-medium">{label}</span>
+      {children}
+      {problem === undefined ? null : <ProblemText problem={problem} />}
+    </label>
+  );
+}
+
+function ProblemText({ problem }: { readonly problem: McpServerDraftProblem }) {
+  const message = (() => {
+    switch (problem.field) {
+      case "name":
+        return problem.reason === "taken" ? (
+          <T>T3 Code already has a server with this name.</T>
+        ) : (
+          <T>Use lowercase letters, digits, - and _, starting with a letter.</T>
+        );
+      case "command":
+        return <T>Enter the command that starts the server.</T>;
+      case "url":
+        return problem.reason === "missing" ? (
+          <T>Enter the server's URL.</T>
+        ) : (
+          <T>Enter an http:// or https:// URL.</T>
+        );
+      case "clientId":
+        return <T>Enter the client ID you registered.</T>;
+      case "issuer":
+      case "tokenEndpoint":
+        return <T>Enter an http:// or https:// URL.</T>;
+      case "variable":
+        return problem.reason === "name" ? (
+          <T>Give it a name without spaces.</T>
+        ) : problem.reason === "duplicate" ? (
+          <T>This name is already used above.</T>
+        ) : (
+          <T>Enter a value, or remove it.</T>
+        );
+    }
+  })();
+  return (
+    <span role="alert" className="text-xs text-destructive-foreground">
+      {message}
+    </span>
+  );
+}
+
+function VariableRow({
+  variable,
+  http,
+  problem,
+  onChange,
+  onRemove,
+}: {
+  readonly variable: McpVariableDraft;
+  readonly http: boolean;
+  readonly problem: McpServerDraftProblem | undefined;
+  readonly onChange: (patch: Partial<McpVariableDraft>) => void;
+  readonly onRemove: () => void;
+}) {
+  const gt = useGT();
+  const saved = keepsSavedValue(variable);
+  return (
+    <div className="grid gap-1">
+      <div className="flex min-w-0 flex-wrap items-center gap-2 sm:flex-nowrap">
+        <Input
+          size="sm"
+          className="sm:w-44 sm:shrink-0"
+          value={variable.name}
+          autoComplete="off"
+          spellCheck={false}
+          // oxlint-disable-next-line t3code/no-untranslated-copy -- example names, which stay English
+          placeholder={http ? "Authorization" : "API_KEY"}
+          aria-label={http ? gt`Header name` : gt`Variable name`}
+          aria-invalid={problem?.reason === "name" || problem?.reason === "duplicate"}
+          onChange={(event) => onChange({ name: event.target.value })}
+        />
+        <Input
+          size="sm"
+          className="min-w-0 flex-1"
+          type={variable.sensitive ? "password" : "text"}
+          value={variable.value}
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={saved ? gt`Saved. Type to replace it.` : gt`Value`}
+          aria-label={
+            http
+              ? gt`Value of header ${{ name: variable.name }}`
+              : gt`Value of ${{ name: variable.name }}`
+          }
+          aria-invalid={problem?.reason === "value"}
+          onChange={(event) => onChange({ value: event.target.value })}
+        />
+        <label className="flex shrink-0 items-center gap-2 text-sm">
+          <Checkbox
+            checked={variable.sensitive}
+            // A saved secret becomes plain text only once its value is typed again.
+            disabled={saved}
+            onCheckedChange={(checked) => onChange({ sensitive: checked })}
+          />
+          <T>Secret</T>
+        </label>
+        <Button
+          type="button"
+          size="icon-sm"
+          variant="ghost-destructive"
+          aria-label={http ? gt`Remove header` : gt`Remove variable`}
+          onClick={onRemove}
+        >
+          <XIcon aria-hidden />
+        </Button>
+      </div>
+      {problem === undefined ? null : <ProblemText problem={problem} />}
     </div>
   );
 }

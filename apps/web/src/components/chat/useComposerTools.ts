@@ -87,7 +87,7 @@ export function useComposerTools(input: {
     save(nextComposerToolOverrides(overrides, row, on)),
   );
   const onReset = useStableCallback(() => save({}));
-  const onOpenSettings = useStableCallback(() => void navigate({ to: "/settings/tools" }));
+  const onOpenSettings = useStableCallback(() => void navigate({ to: "/settings/skills" }));
   if (environmentId === null || query.data === null) return null;
   if (query.data.mcpServers.length === 0 && query.data.skills.length === 0) return null;
   const rows = deriveComposerToolRows(query.data, overrides);
@@ -101,9 +101,9 @@ export function useComposerTools(input: {
   return {
     ...rows,
     disabledReason: !canChange
-      ? gt("This connection can't change threads.")
+      ? gt`This connection can't change threads.`
       : busy
-        ? gt("Tools can change once the thread is idle.")
+        ? gt`Tools can change once the thread is idle.`
         : null,
     onToggle,
     onReset,

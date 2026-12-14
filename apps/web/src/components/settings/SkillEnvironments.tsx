@@ -9,7 +9,7 @@ import {
   isProviderWorkspaceSnapshotScanning,
   type ProviderWorkspaceSnapshotRefreshTarget,
 } from "@t3tools/client-runtime/providerSkills";
-import { useGT } from "gt-react";
+import { useGT, plural, part } from "gt-react";
 import { NetworkIcon } from "lucide-react";
 import * as Option from "effect/Option";
 import { AsyncResult, Atom } from "effect/reactivity";
@@ -151,13 +151,8 @@ export function SkillEnvironmentMarks({
   const missing = environments.filter((environment) => !on.includes(environment.environmentId));
   const label =
     missing.length === 0
-      ? gt("{count, plural, =1 {On the only environment} other {On all {count} environments}}", {
-          count: environments.length,
-        })
-      : gt("On {present}; not on {missing}", {
-          present: present.map((environment) => environment.label).join(", "),
-          missing: missing.map((environment) => environment.label).join(", "),
-        });
+      ? gt`${plural({ count: environments.length }, { "=1": "On the only environment", other: part`On all ${{ count: environments.length }} environments` })}`
+      : gt`On ${{ present: present.map((environment) => environment.label).join(", ") }}; not on ${{ missing: missing.map((environment) => environment.label).join(", ") }}`;
   return (
     <Tooltip>
       <TooltipTrigger

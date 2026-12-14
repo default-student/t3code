@@ -10,6 +10,7 @@ marker_pattern() { printf '(//|/\\*) fork: %s' "$1"; }
 
 # "<feature>|<upstream file>|<expected count of lines with the marker>"
 EXPECTED=(
+  "skills|apps/server/integration/wireTransferBenchmark.integration.test.ts|4"
   "skills|apps/server/src/auth/RpcAuthorization.ts|2"
   "skills|apps/server/src/binCli.ts|2"
   "skills|apps/server/src/binMain.ts|1"
@@ -82,8 +83,6 @@ FORK_FILES=(
   apps/web/src/components/chat/composerTools.logic.ts
   apps/web/src/components/chat/useComposerTools.ts
   apps/web/src/components/settings/AddSkillsDialog.tsx
-  apps/web/src/components/settings/McpServerDetail.tsx
-  apps/web/src/components/settings/McpServerDialog.tsx
   apps/web/src/components/settings/SettingsBreadcrumb.fork.tsx
   apps/web/src/components/settings/settingsSearch.fork.ts
   apps/web/src/components/settings/SkillAgents.tsx
@@ -91,9 +90,9 @@ FORK_FILES=(
   apps/web/src/components/settings/SkillEnvironments.tsx
   apps/web/src/components/settings/SkillFiles.tsx
   apps/web/src/components/settings/SkillList.tsx
-  apps/web/src/components/settings/toolsSettings.logic.test.ts
-  apps/web/src/components/settings/toolsSettings.logic.ts
-  apps/web/src/components/settings/ToolsSettings.tsx
+  apps/web/src/components/settings/SkillsSettings.tsx
+  apps/web/src/components/settings/skillsSettings.logic.fork.test.ts
+  apps/web/src/components/settings/skillsSettings.logic.fork.ts
   apps/web/src/components/settings/TruncatedText.tsx
   apps/web/src/components/settings/useEscapeToList.ts
   apps/web/src/components/sidebar/sidebarUserFoldersLegacy.ts
@@ -104,7 +103,7 @@ FORK_FILES=(
   apps/web/src/composerDraftStore.fork.test.ts
   apps/web/src/composerDraftStore.fork.ts
   apps/web/src/hooks/useAfterDelay.ts
-  apps/web/src/routes/_chat.settings.tools.tsx
+  apps/web/src/routes/_chat.settings.skills.tsx
   packages/client-runtime/src/state/server.fork.ts
   packages/client-runtime/src/t3ToolSummary.fork.ts
   packages/contracts/src/mcpServerTools.ts

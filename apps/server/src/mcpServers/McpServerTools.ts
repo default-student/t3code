@@ -181,7 +181,7 @@ const loadSdk = () =>
     SseError: sse.SseError,
     UnauthorizedError: auth.UnauthorizedError,
     McpError: types.McpError,
-    connectionClosed: types.ErrorCode.ConnectionClosed,
+    connectionClosed: types.ErrorCode.ConnectionClosed as number,
   }));
 type Sdk = Awaited<ReturnType<typeof loadSdk>>;
 

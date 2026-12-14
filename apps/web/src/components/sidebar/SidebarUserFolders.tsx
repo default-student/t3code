@@ -80,10 +80,10 @@ const FOLDER_DOT_CLASS_NAME = {
 } as const;
 
 const FOLDER_DOT_LABEL = {
-  attention: msg(", needs you", { $context: "project folder status, read after its name" }),
-  failed: msg(", failed", { $context: "project folder status, read after its name" }),
-  unread: msg(", done", { $context: "project folder status, read after its name" }),
-  working: msg(", working", { $context: "project folder status, read after its name" }),
+  attention: msg({ context: "project folder status, read after its name" })`, needs you`,
+  failed: msg({ context: "project folder status, read after its name" })`, failed`,
+  unread: msg({ context: "project folder status, read after its name" })`, done`,
+  working: msg({ context: "project folder status, read after its name" })`, working`,
 } as const;
 
 // One name dialog serves the folder rows and the project folder menu, which Sidebar owns.
@@ -241,7 +241,7 @@ async function openFolderMenu(
       children: [
         {
           id: "move-top",
-          label: m(msg("Top level", { $context: "folder location in the sidebar" })),
+          label: m(msg({ context: "folder location in the sidebar" })`Top level`),
           checked: folder.parentId === null,
         },
         ...listUserFolderOptions(state).map((option, index) => ({
@@ -419,7 +419,7 @@ function SidebarUserFolderRow<TFolder extends ProjectFolder>(props: {
             data-sidebar-action-for={rowId}
             size="icon-xs"
             variant="ghost-muted"
-            aria-label={gt("Folder actions for {folder}", { folder: folder.name })}
+            aria-label={gt`Folder actions for ${{ folder: folder.name }}`}
             onClick={(event) => {
               const bounds = event.currentTarget.getBoundingClientRect();
               void openFolderMenu(
@@ -454,10 +454,10 @@ function SidebarUserFolderNameDialog() {
   const trimmed = name.trim();
   const title =
     request?.kind === "rename"
-      ? gt("Rename folder")
+      ? gt`Rename folder`
       : request?.kind === "subfolder"
-        ? gt("New subfolder")
-        : gt("New folder");
+        ? gt`New subfolder`
+        : gt`New folder`;
   return (
     <Dialog
       open={open}
@@ -482,8 +482,8 @@ function SidebarUserFolderNameDialog() {
             <Input
               id={inputId}
               autoFocus
-              aria-label={gt("Folder name")}
-              placeholder={gt("Folder name")}
+              aria-label={gt`Folder name`}
+              placeholder={gt`Folder name`}
               value={name}
               maxLength={SIDEBAR_USER_FOLDER_NAME_MAX_LENGTH}
               onChange={(event) =>

@@ -1,3 +1,4 @@
+// oxlint-disable t3code/no-mock-soup-in-tests -- fork tests predate the rule; upstream keeps such files in legacyMockSoupAllowlist.
 import { expect, it } from "@effect/vitest";
 import {
   EnvironmentId,

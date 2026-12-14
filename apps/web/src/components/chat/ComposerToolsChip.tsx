@@ -1,4 +1,4 @@
-import { T, useGT } from "gt-react";
+import { T, useGT, plural, part } from "gt-react";
 import { BlocksIcon, RotateCcwIcon, SettingsIcon } from "lucide-react";
 import { memo, type ReactNode } from "react";
 
@@ -77,7 +77,7 @@ function ComposerToolsSection({ tools }: { tools: ComposerTools }) {
           <MenuSubTrigger>
             <T>Skills</T>
             <MenuItemDetail>
-              {gt("{on} of {total} on", { on: skillsOn, total: tools.skills.length })}
+              {gt`${{ on: skillsOn }} of ${{ total: tools.skills.length }} on`}
             </MenuItemDetail>
           </MenuSubTrigger>
           <MenuSubPopup {...composerFloatingLayerProps}>{skillRows}</MenuSubPopup>
@@ -113,7 +113,7 @@ const ComposerToolsChip = memo(function ComposerToolsChip(props: {
   const [open, setOpen] = useComposerMenuState(props.hidden);
   const { tools } = props;
   const total = tools.mcpServers.length + tools.skills.length;
-  const tooltip = gt("Tools: {on} of {total} on for this thread", { on: tools.onCount, total });
+  const tooltip = gt`Tools: ${{ on: tools.onCount }} of ${{ total }} on for this thread`;
   return (
     <Menu open={open} onOpenChange={setOpen}>
       <Tooltip>
@@ -133,9 +133,7 @@ const ComposerToolsChip = memo(function ComposerToolsChip(props: {
           <ComposerControlIcon icon={BlocksIcon} size={size} />
           {tools.overriddenCount > 0 ? (
             <span data-composer-control-label className="max-w-32 truncate">
-              {gt("{count, plural, one {{count} change} other {{count} changes}}", {
-                count: tools.overriddenCount,
-              })}
+              {gt`${plural({ count: tools.overriddenCount }, { one: part`${{ count: tools.overriddenCount }} change`, other: part`${{ count: tools.overriddenCount }} changes` })}`}
             </span>
           ) : null}
         </TooltipTrigger>

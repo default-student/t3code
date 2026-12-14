@@ -109,7 +109,7 @@ jobs:
         if: steps.check.outputs.new == 'true' && steps.merge.outputs.status == '0'
         continue-on-error: true
         run: |
-          vp run typecheck
+          vp run check
           (cd packages/contracts && vp test run)
           (cd packages/shared && vp test run)
           (cd packages/client-runtime && vp test run)

@@ -1,4 +1,4 @@
-import { T, useGT, useMessages, Var } from "gt-react";
+import { T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { ChevronDownIcon, ChevronRightIcon, PackageIcon } from "lucide-react";
 import { memo, useState, type MouseEvent } from "react";
 
@@ -19,7 +19,7 @@ import {
   type SkillAgent,
   type SkillRow,
   type SkillRowDetails,
-} from "./toolsSettings.logic";
+} from "./skillsSettings.logic.fork";
 
 /*
  * The Skills list: dense one-line rows grouped by section and by the source a
@@ -86,8 +86,8 @@ const SkillListItem = memo(function SkillListItem({
             className="text-xs text-muted-foreground"
             text={
               lockedOff
-                ? gt("Turned off in the agent's own settings.")
-                : row.description || gt("No description yet.")
+                ? gt`Turned off in the agent's own settings.`
+                : row.description || gt`No description yet.`
             }
           />
         </button>
@@ -118,7 +118,7 @@ const SkillListItem = memo(function SkillListItem({
           </span>
           <span className="flex items-center" onClick={stopRowClick}>
             <Switch
-              aria-label={gt("{name} skill", { name: row.name })}
+              aria-label={gt`${{ name: row.name }} skill`}
               checked={!disabled && !lockedOff}
               disabled={!canWrite || lockedOff}
               onCheckedChange={(enabled) => onToggle([row], enabled)}
@@ -176,7 +176,7 @@ function SourceGroup({
           </button>
           <span className="flex items-center" onClick={stopRowClick}>
             <Switch
-              aria-label={gt("Skills from {source}", { source })}
+              aria-label={gt`Skills from ${{ source }}`}
               checked={!allOff}
               disabled={!handlers.canWrite}
               onCheckedChange={(enabled) =>
@@ -207,8 +207,8 @@ function SourceGroup({
             className="w-full cursor-pointer px-3 py-2 text-left text-xs text-muted-foreground outline-none hover:bg-muted/40 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:px-4"
           >
             {hidden > 0
-              ? gt("{count, plural, one {{count} more} other {{count} more}}", { count: hidden })
-              : gt("Show fewer")}
+              ? gt`${plural({ count: hidden }, { one: part`${{ count: hidden }} more`, other: part`${{ count: hidden }} more` })}`
+              : gt`Show fewer`}
           </button>
         </li>
       ) : null}

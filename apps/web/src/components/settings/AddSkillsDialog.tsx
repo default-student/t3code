@@ -4,7 +4,7 @@ import {
   type SkillInstallTarget,
   type SkillPreviewItem,
 } from "@t3tools/contracts";
-import { T, useGT, Var } from "gt-react";
+import { T, useGT, Var, plural, part } from "gt-react";
 import { AlertTriangleIcon, SearchIcon } from "lucide-react";
 import { useId, useState } from "react";
 
@@ -174,7 +174,7 @@ export function AddSkillsDialog({
           >
             <div className="grid gap-1.5">
               <Label htmlFor={`${id}-source`}>
-                {gt("Source", { $context: "where skills install from, such as a GitHub repo" })}
+                {gt({ context: "where skills install from, such as a GitHub repo" })`Source`}
               </Label>
               <div className="flex gap-2">
                 <Input
@@ -221,13 +221,10 @@ export function AddSkillsDialog({
                     </InputGroupAddon>
                     <InputGroupInput
                       size="sm"
-                      placeholder={gt(
-                        "{count, plural, one {Filter {count} skill…} other {Filter {count} skills…}}",
-                        { count: found.skills.length },
-                      )}
+                      placeholder={gt`${plural({ count: found.skills.length }, { one: part`Filter ${{ count: found.skills.length }} skill…`, other: part`Filter ${{ count: found.skills.length }} skills…` })}`}
                       value={filter}
                       onChange={(event) => setFilter(event.target.value)}
-                      aria-label={gt("Filter skills")}
+                      aria-label={gt`Filter skills`}
                     />
                   </InputGroup>
                 ) : null}
@@ -240,13 +237,10 @@ export function AddSkillsDialog({
                       onCheckedChange={(checked) => selectShown(checked === true)}
                     />
                     <span className="flex-1">
-                      {filter.trim() === "" ? gt("Select all") : gt("Select all shown")}
+                      {filter.trim() === "" ? gt`Select all` : gt`Select all shown`}
                     </span>
                     <span>
-                      {gt("{selected} of {total} selected", {
-                        selected: selected.size,
-                        total: found.skills.length,
-                      })}
+                      {gt`${{ selected: selected.size }} of ${{ total: found.skills.length }} selected`}
                     </span>
                   </label>
                   <ul className="max-h-[min(24rem,50vh)] divide-y divide-border/50 overflow-y-auto">
@@ -271,7 +265,7 @@ export function AddSkillsDialog({
                             </span>
                             <TruncatedText
                               className="text-xs text-muted-foreground"
-                              text={skill.description || gt("No description.")}
+                              text={skill.description || gt`No description.`}
                             />
                           </span>
                           {skill.scripts ? (
@@ -282,7 +276,7 @@ export function AddSkillsDialog({
                                 }
                               >
                                 <AlertTriangleIcon
-                                  aria-label={gt("Includes scripts")}
+                                  aria-label={gt`Includes scripts`}
                                   className="size-4"
                                 />
                               </TooltipTrigger>
@@ -292,9 +286,7 @@ export function AddSkillsDialog({
                             </Tooltip>
                           ) : null}
                           <span className="w-14 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
-                            {gt("{count, plural, one {{count} file} other {{count} files}}", {
-                              count: skill.files.length,
-                            })}
+                            {gt`${plural({ count: skill.files.length }, { one: part`${{ count: skill.files.length }} file`, other: part`${{ count: skill.files.length }} files` })}`}
                             {skill.filesTruncated ? "+" : ""}
                           </span>
                         </label>
@@ -337,10 +329,8 @@ export function AddSkillsDialog({
           >
             {busy === "installing" ? <Spinner /> : null}
             {selected.size > 1
-              ? gt("{count, plural, one {Install {count} skill} other {Install {count} skills}}", {
-                  count: selected.size,
-                })
-              : gt("Install", { $context: "button, installs the selected skills" })}
+              ? gt`${plural({ count: selected.size }, { one: part`Install ${{ count: selected.size }} skill`, other: part`Install ${{ count: selected.size }} skills` })}`
+              : gt({ context: "button, installs the selected skills" })`Install`}
           </Button>
         </DialogFooter>
       </DialogPopup>

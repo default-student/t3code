@@ -3,7 +3,11 @@ import { useLocale, useMessages } from "gt-react";
 import { shouldShowInstanceBadge } from "../../providerInstances";
 import { ProviderInstanceIcon } from "../chat/ProviderInstanceIcon";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
-import { availabilityNote, type SkillAgent, type SkillAvailability } from "./toolsSettings.logic";
+import {
+  availabilityNote,
+  type SkillAgent,
+  type SkillAvailability,
+} from "./skillsSettings.logic.fork";
 
 /** An agent's icon. Instances that share a driver carry a badge, so they can be told apart. */
 export function SkillAgentIcon({

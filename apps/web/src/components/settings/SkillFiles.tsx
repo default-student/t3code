@@ -12,7 +12,7 @@ import ChatMarkdown from "../ChatMarkdown";
 import { useProjectFileQuery } from "../files/projectFilesQueryState";
 import ReadOnlySourcePreview from "../files/ReadOnlySourcePreview";
 import { Button } from "../ui/button";
-import { compareSkillFiles, skillBody } from "./toolsSettings.logic";
+import { compareSkillFiles, skillBody } from "./skillsSettings.logic.fork";
 
 const SKILL_FILE = "SKILL.md";
 /** The tree and the viewer share one height, so the page doesn't jump between files. */
@@ -52,8 +52,8 @@ export default function SkillFiles({
     renderRowDecoration: ({ item }) =>
       scripts.has(item.path)
         ? {
-            text: gt("script", { $context: "badge on a file an agent can run" }),
-            title: gt("Agents can run this"),
+            text: gt({ context: "badge on a file an agent can run" })`script`,
+            title: gt`Agents can run this`,
           }
         : null,
     search: false,
@@ -89,7 +89,7 @@ export default function SkillFiles({
         >
           <FileTree
             model={model}
-            aria-label={gt("Files in this skill")}
+            aria-label={gt`Files in this skill`}
             className="min-h-0 flex-1 overflow-hidden"
             style={pierreTreeStyle(resolvedTheme)}
           />
@@ -127,7 +127,7 @@ function FilePane({
               aria-pressed={!source}
               onClick={() => setSource(false)}
             >
-              {gt("Preview", { $context: "button, shows SKILL.md rendered" })}
+              {gt({ context: "button, shows SKILL.md rendered" })`Preview`}
             </Button>
             <Button
               size="xs"
@@ -135,12 +135,12 @@ function FilePane({
               aria-pressed={source}
               onClick={() => setSource(true)}
             >
-              {gt("Source", { $context: "button, shows SKILL.md as raw text" })}
+              {gt({ context: "button, shows SKILL.md as raw text" })`Source`}
             </Button>
           </>
         ) : (
           <span className="text-xs text-muted-foreground">
-            {gt("Read-only", { $context: "the shown file can't be edited here" })}
+            {gt({ context: "the shown file can't be edited here" })`Read-only`}
           </span>
         )}
       </div>
@@ -179,8 +179,8 @@ function FilePane({
         ) : (
           <p className="px-3 py-3 text-xs text-muted-foreground">
             {file.readError?.failure === "binary_file"
-              ? gt("This file isn't text.")
-              : (file.error ?? gt("This file can't be previewed here."))}
+              ? gt`This file isn't text.`
+              : (file.error ?? gt`This file can't be previewed here.`)}
           </p>
         )}
       </div>

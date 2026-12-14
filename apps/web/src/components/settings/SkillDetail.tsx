@@ -1,5 +1,5 @@
 import { type EnvironmentId, resolveEnvironmentMachineKind } from "@t3tools/contracts";
-import { msg, T, useGT, useMessages, Var } from "gt-react";
+import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { AlertTriangleIcon, CheckIcon, CopyIcon } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 
@@ -19,7 +19,7 @@ import {
   type SkillAgent,
   type SkillRow,
   type SkillRowDetails,
-} from "./toolsSettings.logic";
+} from "./skillsSettings.logic.fork";
 
 // The tree and the viewer pull in the file-tree and highlighter code.
 const SkillFiles = lazy(() => import("./SkillFiles"));
@@ -78,23 +78,23 @@ export function SkillDetail({
     },
   });
 
-  const copyPathLabel = gt("Copy path", { $context: "verb, copies the skill folder's path" });
+  const copyPathLabel = gt({ context: "verb, copies the skill folder's path" })`Copy path`;
 
   return (
     <section
-      aria-label={gt("{name} details", { name: row.name })}
+      aria-label={gt`${{ name: row.name }} details`}
       className="min-w-0 space-y-4 px-3 sm:px-4"
     >
       <div className="space-y-3 rounded-xl border border-border/60 bg-card/40 px-3 py-3 sm:px-4">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold break-words">{row.name}</h2>
           <p className="mt-1 text-sm break-words text-muted-foreground">
-            {row.description || gt("No description yet.")}
+            {row.description || gt`No description yet.`}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground">
-            {gt("Used by", { $context: "label before the agents that load a skill" })}
+            {gt({ context: "label before the agents that load a skill" })`Used by`}
           </span>
           {agents.length === 0 ? (
             <span className="text-xs text-muted-foreground">
@@ -115,8 +115,8 @@ export function SkillDetail({
                 </TooltipTrigger>
                 <TooltipPopup>
                   {on
-                    ? gt("{agent} loads this skill.", { agent: agent.displayName })
-                    : gt("{agent} doesn't load this skill.", { agent: agent.displayName })}
+                    ? gt`${{ agent: agent.displayName }} loads this skill.`
+                    : gt`${{ agent: agent.displayName }} doesn't load this skill.`}
                 </TooltipPopup>
               </Tooltip>
             );
@@ -124,19 +124,19 @@ export function SkillDetail({
           <span className="flex-1" />
           {onUpdate !== null ? (
             <Button size="xs" variant="outline" onClick={onUpdate}>
-              {gt("Update", { $context: "button, reinstalls a skill from its source" })}
+              {gt({ context: "button, reinstalls a skill from its source" })`Update`}
             </Button>
           ) : null}
           {onRemove !== null ? (
             <Button size="xs" variant="destructive-outline" onClick={onRemove}>
-              {gt("Remove", { $context: "button, uninstalls a skill" })}
+              {gt({ context: "button, uninstalls a skill" })`Remove`}
             </Button>
           ) : null}
         </div>
         {fleet !== undefined ? (
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-muted-foreground">
-              {gt("On", { $context: "label before the environments that have a skill" })}
+              {gt({ context: "label before the environments that have a skill" })`On`}
             </span>
             {fleet.environments.map((environment) => {
               const has = fleet.on.includes(environment.environmentId);
@@ -158,12 +158,10 @@ export function SkillDetail({
                   </TooltipTrigger>
                   <TooltipPopup>
                     {!has
-                      ? gt("{environment} doesn't have this skill.", {
-                          environment: environment.label,
-                        })
+                      ? gt`${{ environment: environment.label }} doesn't have this skill.`
                       : environment.environmentId === fleet.shownFrom
-                        ? gt("Showing {environment}'s copy.", { environment: environment.label })
-                        : gt("{environment} has this skill.", { environment: environment.label })}
+                        ? gt`Showing ${{ environment: environment.label }}'s copy.`
+                        : gt`${{ environment: environment.label }} has this skill.`}
                   </TooltipPopup>
                 </Tooltip>
               );
@@ -172,12 +170,12 @@ export function SkillDetail({
             {onSync !== null || syncing ? (
               <Button size="xs" variant="outline" disabled={syncing} onClick={onSync ?? undefined}>
                 {syncing ? <Spinner /> : null}
-                {gt("Copy to {environments}", {
+                {gt`Copy to ${{
                   environments: fleet.environments
                     .filter((environment) => !fleet.on.includes(environment.environmentId))
                     .map((environment) => environment.label)
                     .join(", "),
-                })}
+                }}`}
               </Button>
             ) : null}
           </div>
@@ -210,10 +208,7 @@ export function SkillDetail({
                 </TooltipTrigger>
                 <TooltipPopup>
                   {scripts.length > 8
-                    ? gt(
-                        "{count, plural, one {{files} and {count} more} other {{files} and {count} more}}",
-                        { files: scripts.slice(0, 8).join(", "), count: scripts.length - 8 },
-                      )
+                    ? gt`${plural({ count: scripts.length - 8 }, { one: part`${{ files: scripts.slice(0, 8).join(", ") }} and ${{ count: scripts.length - 8 }} more`, other: part`${{ files: scripts.slice(0, 8).join(", ") }} and ${{ count: scripts.length - 8 }} more` })}`
                     : scripts.join(", ")}
                 </TooltipPopup>
               </Tooltip>
@@ -227,9 +222,9 @@ export function SkillDetail({
           <div className="flex flex-wrap items-center gap-2 border-b border-border/60 px-3 py-1.5">
             {details.copies.length > 1 ? (
               <ToggleGroup
-                aria-label={gt("Copy of the skill", {
-                  $context: "noun, picks which of a skill's folders to show",
-                })}
+                aria-label={gt({
+                  context: "noun, picks which of a skill's folders to show",
+                })`Copy of the skill`}
                 size="xs"
                 value={[folder.folder]}
                 onValueChange={(next) => {
@@ -238,10 +233,9 @@ export function SkillDetail({
               >
                 {details.copies.map((copy, index) => (
                   <Toggle key={copy.folder} value={copy.folder}>
-                    {gt("Copy {number}", {
-                      number: index + 1,
-                      $context: "noun, one of a skill's folders",
-                    })}
+                    {gt({
+                      context: "noun, one of a skill's folders",
+                    })`Copy ${{ number: index + 1 }}`}
                   </Toggle>
                 ))}
               </ToggleGroup>
@@ -262,7 +256,7 @@ export function SkillDetail({
               >
                 {isCopied ? <CheckIcon className="size-3.5" /> : <CopyIcon className="size-3.5" />}
               </TooltipTrigger>
-              <TooltipPopup side="top">{isCopied ? gt("Copied") : copyPathLabel}</TooltipPopup>
+              <TooltipPopup side="top">{isCopied ? gt`Copied` : copyPathLabel}</TooltipPopup>
             </Tooltip>
           </div>
         ) : null}
@@ -273,11 +267,7 @@ export function SkillDetail({
         ) : (
           <Suspense
             fallback={
-              <div
-                role="status"
-                aria-label={gt("Loading the file viewer")}
-                className="space-y-2 p-4"
-              >
+              <div role="status" aria-label={gt`Loading the file viewer`} className="space-y-2 p-4">
                 <Skeleton className="h-4 w-1/3" />
                 <Skeleton className="h-4 w-2/3" />
               </div>

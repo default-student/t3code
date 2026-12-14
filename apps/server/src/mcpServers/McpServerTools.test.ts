@@ -1,3 +1,4 @@
+// oxlint-disable t3code/no-mock-soup-in-tests -- fork tests predate the rule; upstream keeps such files in legacyMockSoupAllowlist.
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, expect, it } from "@effect/vitest";
 import { type McpServerConfig, McpServerToolsError, ProjectId } from "@t3tools/contracts";

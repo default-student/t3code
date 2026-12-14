@@ -2,10 +2,12 @@
 
 Dieser Fork von `pingdotgg/t3code` ergänzt zwei Funktionen:
 
-- **Skills und MCP-Server** (`fork: skills`): Einstellungen > Tools listet Skills und MCP-Server,
-  installiert, aktualisiert und entfernt Skills (`skills`-CLI), liest die Tools eines MCP-Servers,
-  bietet T3-MCP-Tools `t3_skills_*` und erlaubt pro Thread Schalter (`toolOverrides`) über den
-  Tools-Chip im Composer.
+- **Skills** (`fork: skills`): eigene Seite Einstellungen > Skills listet Skills, installiert,
+  aktualisiert und entfernt sie (`skills`-CLI), bietet T3-MCP-Tools `t3_skills_*` und erlaubt pro
+  Thread Schalter für Skills und MCP-Server (`toolOverrides`) über den Tools-Chip im Composer.
+  MCP-Server verwaltet seit v0.1.16 die Upstream-Seite Einstellungen > Tools; die frühere
+  Fork-Ansicht dafür ist entfallen. Der Server-Dienst `McpServerTools` (Tools eines Servers lesen)
+  ist noch da, hat aber keine Oberfläche mehr.
 - **Benutzerordner in der Sidebar** (`fork: user folders`): verschachtelbare Ordner über den
   Projektordnern der Boring-Sidebar, gespeichert in der Servereinstellung `sidebarUserFolders`.
 
@@ -20,38 +22,38 @@ unter `FORK_FILES` gelisteten Dateien (Skills-Dienste, Settings-Seiten, Sidebar-
 
 ### Einhängepunkte (Upstream-Datei: Fork-Datei)
 
-| Upstream-Datei                                                                                                               | Einhängepunkt                                                                                         |
-| ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
-| `packages/contracts/src/rpc.ts`, `clientRpcPermissions.ts`                                                                   | Spread von `rpc.fork.ts` (Methoden, RPCs, Scopes)                                                     |
-| `packages/contracts/src/index.ts`                                                                                            | Re-Exporte `skills.ts`, `mcpServerTools.ts`, `sidebarFolders.ts`                                      |
-| `packages/contracts/src/settings.ts`                                                                                         | Feld `sidebarUserFolders` (Settings und Patch)                                                        |
-| `packages/contracts/src/orchestrationV2.ts`                                                                                  | Feld `toolOverrides` im Thread-Launch                                                                 |
-| `packages/contracts/src/agentTools.ts`                                                                                       | `T3_MCP_SERVER_NAME` exportiert                                                                       |
-| `packages/shared/src/t3McpToolPresentation.ts`                                                                               | Spread von `t3McpToolPresentation.fork.ts`                                                            |
-| `packages/client-runtime/src/t3ToolSummary.ts`                                                                               | eine Weiche zu `t3ToolSummary.fork.ts`                                                                |
-| `packages/client-runtime/src/state/server.ts`                                                                                | Spread von `state/server.fork.ts` (Atome)                                                             |
-| `packages/client-runtime/src/state/models.ts`, `operations/commands.ts`                                                      | `toolOverrides` durchreichen                                                                          |
-| `packages/client-runtime/src/state/sharedSettings.ts`                                                                        | Schlüssel `sidebarUserFolders`                                                                        |
-| `packages/client-runtime/src/providerSkills.ts`                                                                              | Typ exportiert                                                                                        |
-| `apps/server/src/ws.ts`                                                                                                      | Handler und Launch-Felder aus `ws.fork.ts`                                                            |
-| `apps/server/src/serverSettings.ts`                                                                                          | `updateSkills` aus `serverSettings.fork.ts`                                                           |
-| `apps/server/src/auth/RpcAuthorization.ts`                                                                                   | Spread von `RpcAuthorization.fork.ts`                                                                 |
-| `apps/server/src/observability/RpcInstrumentation.ts`                                                                        | Spread von `RpcInstrumentation.fork.ts`                                                               |
-| `apps/server/src/mcp/McpHttpServer.ts`                                                                                       | Toolkit aus `McpHttpServer.fork.ts`                                                                   |
-| `apps/server/src/server.ts`                                                                                                  | Layer `SkillLibrary`, `McpServerTools`                                                                |
-| `apps/server/src/binCli.ts`, `binMain.ts`                                                                                    | Befehl `skills-cli`                                                                                   |
-| `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts`                                                               | `t3_skills_read` als Nur-Lese-Tool                                                                    |
-| Server-Tests (`ws`, `AgentContextBudget`, `ClaudeAdapterV2`, `DeviceService`, `ThreadSettlementService`, `ProviderRegistry`) | Mocks für die neuen Dienste; ein Fork-Testfall in `AgentContextBudget.test.ts` (braucht dessen Layer) |
-| `apps/web/src/components/chat/ComposerControlsBar.tsx`                                                                       | Tools-Chip über `composerControlsOwnership.fork.ts` und `ComposerToolsChip.tsx`                       |
-| `apps/web/src/components/chat/CompactComposerControlsMenu.tsx`                                                               | `ComposerToolsMenuSection`                                                                            |
-| `apps/web/src/components/chat/useComposerSend.ts`, `useMultipleModelSend.ts`                                                 | `toolOverrides` beim Start                                                                            |
-| `apps/web/src/components/chat/useProviderWorkspaceSnapshotRefresh.ts`                                                        | Atom exportiert                                                                                       |
-| `apps/web/src/composerDraftStore.ts`                                                                                         | `toolOverrides` über `composerDraftStore.fork.ts`                                                     |
-| `apps/web/src/components/settings/settingsSearch.ts`                                                                         | Pfad `/settings/tools`, Spread von `settingsSearch.fork.ts`                                           |
-| `apps/web/src/components/settings/SettingsBreadcrumb.tsx`                                                                    | `SettingsBreadcrumb.fork.tsx`                                                                         |
-| `apps/web/src/components/settings/SettingsSidebarNav.tsx`                                                                    | Icon für `/settings/tools`                                                                            |
-| `apps/web/src/components/Sidebar.tsx`                                                                                        | Benutzerordner über `sidebar/SidebarUserFolders.tsx`                                                  |
-| `apps/web/src/uiStateStore.ts`                                                                                               | Import der Altdaten-Migration                                                                         |
+| Upstream-Datei                                                                                                                                        | Einhängepunkt                                                                                         |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `packages/contracts/src/rpc.ts`, `clientRpcPermissions.ts`                                                                                            | Spread von `rpc.fork.ts` (Methoden, RPCs, Scopes)                                                     |
+| `packages/contracts/src/index.ts`                                                                                                                     | Re-Exporte `skills.ts`, `mcpServerTools.ts`, `sidebarFolders.ts`                                      |
+| `packages/contracts/src/settings.ts`                                                                                                                  | Feld `sidebarUserFolders` (Settings und Patch)                                                        |
+| `packages/contracts/src/orchestrationV2.ts`                                                                                                           | Feld `toolOverrides` im Thread-Launch                                                                 |
+| `packages/contracts/src/agentTools.ts`                                                                                                                | `T3_MCP_SERVER_NAME` exportiert                                                                       |
+| `packages/shared/src/t3McpToolPresentation.ts`                                                                                                        | Spread von `t3McpToolPresentation.fork.ts`                                                            |
+| `packages/client-runtime/src/t3ToolSummary.ts`                                                                                                        | eine Weiche zu `t3ToolSummary.fork.ts`                                                                |
+| `packages/client-runtime/src/state/server.ts`                                                                                                         | Spread von `state/server.fork.ts` (Atome)                                                             |
+| `packages/client-runtime/src/state/models.ts`, `operations/commands.ts`                                                                               | `toolOverrides` durchreichen                                                                          |
+| `packages/client-runtime/src/state/sharedSettings.ts`                                                                                                 | Schlüssel `sidebarUserFolders`                                                                        |
+| `packages/client-runtime/src/providerSkills.ts`                                                                                                       | Typ exportiert                                                                                        |
+| `apps/server/src/ws.ts`                                                                                                                               | Handler und Launch-Felder aus `ws.fork.ts`                                                            |
+| `apps/server/src/serverSettings.ts`                                                                                                                   | `updateSkills` aus `serverSettings.fork.ts`                                                           |
+| `apps/server/src/auth/RpcAuthorization.ts`                                                                                                            | Spread von `RpcAuthorization.fork.ts`                                                                 |
+| `apps/server/src/observability/RpcInstrumentation.ts`                                                                                                 | Spread von `RpcInstrumentation.fork.ts`                                                               |
+| `apps/server/src/mcp/McpHttpServer.ts`                                                                                                                | Toolkit aus `McpHttpServer.fork.ts`                                                                   |
+| `apps/server/src/server.ts`                                                                                                                           | Layer `SkillLibrary`, `McpServerTools`                                                                |
+| `apps/server/src/binCli.ts`, `binMain.ts`                                                                                                             | Befehl `skills-cli`                                                                                   |
+| `apps/server/src/orchestration-v2/Adapters/ClaudeAdapterV2.ts`                                                                                        | `t3_skills_read` als Nur-Lese-Tool                                                                    |
+| Server-Tests (`ws`, `wireTransferBenchmark`, `AgentContextBudget`, `ClaudeAdapterV2`, `DeviceService`, `ThreadSettlementService`, `ProviderRegistry`) | Mocks für die neuen Dienste; ein Fork-Testfall in `AgentContextBudget.test.ts` (braucht dessen Layer) |
+| `apps/web/src/components/chat/ComposerControlsBar.tsx`                                                                                                | Tools-Chip über `composerControlsOwnership.fork.ts` und `ComposerToolsChip.tsx`                       |
+| `apps/web/src/components/chat/CompactComposerControlsMenu.tsx`                                                                                        | `ComposerToolsMenuSection`                                                                            |
+| `apps/web/src/components/chat/useComposerSend.ts`, `useMultipleModelSend.ts`                                                                          | `toolOverrides` beim Start                                                                            |
+| `apps/web/src/components/chat/useProviderWorkspaceSnapshotRefresh.ts`                                                                                 | Atom exportiert                                                                                       |
+| `apps/web/src/composerDraftStore.ts`                                                                                                                  | `toolOverrides` über `composerDraftStore.fork.ts`                                                     |
+| `apps/web/src/components/settings/settingsSearch.ts`                                                                                                  | Pfad `/settings/skills`, Spread von `settingsSearch.fork.ts`                                          |
+| `apps/web/src/components/settings/SettingsBreadcrumb.tsx`                                                                                             | `SettingsBreadcrumb.fork.tsx`                                                                         |
+| `apps/web/src/components/settings/SettingsSidebarNav.tsx`                                                                                             | Icon für `/settings/skills`                                                                           |
+| `apps/web/src/components/Sidebar.tsx`                                                                                                                 | Benutzerordner über `sidebar/SidebarUserFolders.tsx`                                                  |
+| `apps/web/src/uiStateStore.ts`                                                                                                                        | Import der Altdaten-Migration                                                                         |
 
 Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelcontextprotocol/sdk`,
 `skills`), `pnpm-workspace.yaml` (Katalog), `packages/{shared,provider-core}/package.json`
@@ -61,7 +63,7 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
 ## Generierte Dateien
 
 - `apps/web/src/routeTree.gen.ts`: Upstream-Version nehmen, dann
-  `node .agents/fork/regenerate-route-tree.mjs`. Das nimmt `routes/_chat.settings.tools.tsx`
+  `node .agents/fork/regenerate-route-tree.mjs`. Das nimmt `routes/_chat.settings.skills.tsx`
   wieder auf, ohne Build.
 - `pnpm-lock.yaml`: Upstream-Version nehmen (`git checkout --theirs pnpm-lock.yaml`), dann `vp i`.
 - i18n-Kataloge (`apps/{web,mobile}/src/i18n/translations/*.json`): Upstream-Version nehmen, dann
@@ -99,7 +101,7 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
 4. `node .agents/fork/regenerate-fork-i18n.mjs` (findet `MERGE_HEAD` während des Merges selbst).
 5. `.agents/fork/check-fork-markers.sh`: prüft Anzahl der Marker je Upstream-Datei, ob alle
    Fork-Dateien vorhanden sind und ob Upstream eine gleichnamige Datei eingeführt hat.
-6. `vp run typecheck` im Repo-Wurzelverzeichnis.
+6. `vp run check` im Repo-Wurzelverzeichnis (Format, Lint und Typen).
 7. Tests: `vp test run` in `apps/web`, `packages/contracts`, `packages/shared`,
    `packages/client-runtime`; im Server `vp test run src/skills src/mcpServers src/mcp
    src/serverSettings.test.ts src/auth src/ws.test.ts src/provider`.

@@ -1,10 +1,82 @@
 {
-  "fa9f6547b40509ee": "{count, plural, one {Checked skills {count} time} other {Checked skills {count} times}}",
-  "bde0fdd489d4c574": "{count, plural, one {Tried to check skills {count} time} other {Tried to check skills {count} times}}",
-  "95192677e40f7393": "{count, plural, one {Updated skills {count} time} other {Updated skills {count} times}}",
-  "97addfb8bc6cb88f": "{count, plural, one {Tried to update skills {count} time} other {Tried to update skills {count} times}}",
-  "5ba9aa4175d4965c": "{count, plural, one {Instaló skills {count} vez} other {Instaló skills {count} veces}}",
-  "f5fb66293e616534": "{count, plural, one {Intentó instalar skills {count} vez} other {Intentó instalar skills {count} veces}}",
-  "c06fc69851054582": "{count, plural, one {Quitó skills {count} vez} other {Quitó skills {count} veces}}",
-  "0af78fcce5177598": "{count, plural, one {Intentó quitar skills {count} vez} other {Intentó quitar skills {count} veces}}"
+  "13a02e2135e5d4b2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Checked skills ", ["count"], " time"],
+        "other": ["Checked skills ", ["count"], " times"]
+      }
+    ]
+  ],
+  "32649c2f5276dc04": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to check skills ", ["count"], " time"],
+        "other": ["Tried to check skills ", ["count"], " times"]
+      }
+    ]
+  ],
+  "556f1330209047de": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Updated skills ", ["count"], " time"],
+        "other": ["Updated skills ", ["count"], " times"]
+      }
+    ]
+  ],
+  "755e60fd4ba0671f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Tried to update skills ", ["count"], " time"],
+        "other": ["Tried to update skills ", ["count"], " times"]
+      }
+    ]
+  ],
+  "fd83c91a874ff45a": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Instaló skills ", ["count"], " vez"],
+        "other": ["Instaló skills ", ["count"], " veces"]
+      }
+    ]
+  ],
+  "6da35d6e72b3c43f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Intentó instalar skills ", ["count"], " vez"],
+        "other": ["Intentó instalar skills ", ["count"], " veces"]
+      }
+    ]
+  ],
+  "1e48687a2382611c": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Quitó skills ", ["count"], " vez"],
+        "other": ["Quitó skills ", ["count"], " veces"]
+      }
+    ]
+  ],
+  "188834f8f86ca1bc": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Intentó quitar skills ", ["count"], " vez"],
+        "other": ["Intentó quitar skills ", ["count"], " veces"]
+      }
+    ]
+  ]
 }
