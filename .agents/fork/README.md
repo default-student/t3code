@@ -109,8 +109,9 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
   - Alles grün: Push auf `fork/main` und Start von `fork-release.yml`.
 - `.github/workflows/fork-release.yml` baut die Linux-AppImage als Version `<upstream>-fork.<n>`
   und veröffentlicht sie als Release dieses Repos. Der Updater der App liest dieses Repo.
-  Danach hängt `fork-android-apk.yml` ein signiertes APK (arm64, Paket `com.t3tools.t3code`,
-  ohne Firebase, ohne OTA-Updates) an dasselbe Release. Einzeln startbar mit
+  Parallel dazu baut `fork-android-apk.yml` ein signiertes APK (arm64, Paket `com.t3tools.t3code`,
+  ohne Firebase, ohne OTA-Updates), das ein letzter Job an dasselbe Release hängt. Gradle- und
+  ccache-Cache beschleunigen spätere Läufe; im öffentlichen Repo kosten Minuten und Cache nichts. Einzeln startbar mit
   `gh workflow run fork-android-apk.yml -f tag=<tag>`. Braucht die Secrets
   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
   `ANDROID_KEY_PASSWORD`; immer derselbe Keystore, sonst lässt sich das APK nicht über das

@@ -1,7 +1,7 @@
-# Fork only: builds the Linux AppImage from fork/main and publishes it as a GitHub release
-# of this repository, then attaches the Android APK (fork-android-apk.yml). The app's updater
-# reads its feed from GITHUB_REPOSITORY, so installed fork builds update from this repository,
-# not from upstream.
+# Fork only: builds the Linux AppImage and the Android APK (fork-android-apk.yml) from fork/main
+# in parallel and publishes both as a GitHub release of this repository. The app's updater reads
+# its feed from GITHUB_REPOSITORY, so installed fork builds update from this repository, not from
+# upstream.
 name: Fork release
 
 on:
@@ -19,30 +19,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  appimage:
+  version:
     if: github.repository == 'default-student/t3code'
     runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 5
     outputs:
-      tag: v${{ steps.version.outputs.version }}
+      version: ${{ steps.version.outputs.version }}
+      sha: ${{ steps.version.outputs.sha }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          ref: fork/main
-          fetch-depth: 0
-
-      - name: Resolve version
+      - name: Resolve version and commit
         id: version
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           UPSTREAM_TAG: ${{ inputs.upstream_tag }}
         run: |
           base="${UPSTREAM_TAG#v}"
           base="${base%%-*}"
           count="$(gh release list --limit 200 --json tagName --jq "[.[] | select(.tagName | startswith(\"v$base-fork.\"))] | length")"
           version="$base-fork.$((count + 1))"
+          # Both builds take this commit, so a push during the run cannot split the release.
+          sha="$(gh api "repos/$GH_REPO/commits/fork/main" --jq .sha)"
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Building $version"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "Building $version from $sha"
+
+  appimage:
+    needs: version
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          ref: ${{ needs.version.outputs.sha }}
+          fetch-depth: 0
 
       - name: Setup dependencies
         uses: ./.github/actions/setup-ci-deps
@@ -59,7 +69,7 @@ jobs:
           sudo apt-get install -y imagemagick build-essential patchelf libsecret-1-dev pkg-config libgtk-3-0t64 libnss3 libasound2t64 libgbm1 libwayland-dev wayland-protocols libdbus-1-dev
 
       - name: Align package versions
-        run: node scripts/update-release-package-versions.ts "${{ steps.version.outputs.version }}"
+        run: node scripts/update-release-package-versions.ts "${{ needs.version.outputs.version }}"
 
       # Public client configuration that upstream ships in .env.example.
       - name: Load public relay configuration
@@ -75,13 +85,14 @@ jobs:
         run: |
           vp run dist:desktop:artifact \
             --platform linux --target AppImage --arch x64 \
-            --build-version "${{ steps.version.outputs.version }}" --verbose
+            --build-version "${{ needs.version.outputs.version }}" --verbose
           ls -la release
 
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
+          SHA: ${{ needs.version.outputs.sha }}
           UPSTREAM_TAG: ${{ inputs.upstream_tag }}
         run: |
           shopt -s nullglob
@@ -91,13 +102,32 @@ jobs:
             exit 1
           fi
           gh release create "v$VERSION" "${assets[@]}" \
-            --target fork/main \
+            --target "$SHA" \
             --title "T3 Code Fork $VERSION" \
             --notes "Basis: upstream \`$UPSTREAM_TAG\`. Enthält die Fork-Änderungen aus \`.agents/fork/README.md\` (Ordner in der Sidebar, Skills-Verwaltung, Android-Benachrichtigungen ohne Firebase)."
 
   android:
-    needs: appimage
+    needs: version
     uses: ./.github/workflows/fork-android-apk.yml
     with:
-      tag: ${{ needs.appimage.outputs.tag }}
+      tag: v${{ needs.version.outputs.version }}
+      ref: ${{ needs.version.outputs.sha }}
+      attach: false
     secrets: inherit
+
+  attach-apk:
+    needs: [version, appimage, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-apk
+          path: apk
+
+      - name: Attach APK to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: v${{ needs.version.outputs.version }}
+        run: gh release upload "$TAG" apk/*.apk --clobber
