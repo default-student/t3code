@@ -5,9 +5,10 @@ Dieser Fork von `pingdotgg/t3code` ergänzt zwei Funktionen:
 - **Skills** (`fork: skills`): eigene Seite Einstellungen > Skills listet Skills, installiert,
   aktualisiert und entfernt sie (`skills`-CLI), bietet T3-MCP-Tools `t3_skills_*` und erlaubt pro
   Thread Schalter für Skills und MCP-Server (`toolOverrides`) über den Tools-Chip im Composer.
-  MCP-Server verwaltet seit v0.1.16 die Upstream-Seite Einstellungen > Tools; die frühere
-  Fork-Ansicht dafür ist entfallen. Der Server-Dienst `McpServerTools` (Tools eines Servers lesen)
-  ist noch da, hat aber keine Oberfläche mehr.
+  MCP-Server verwaltet seit v0.1.16 die Upstream-Seite Einstellungen > Tools. Der Fork ergänzt sie
+  (`McpProjectServers.fork.tsx`, `McpServerTools.fork.tsx`, `mcpServerDialog.fork.ts`): Server
+  pro Projekt anlegen, ersetzen und abschalten, Tool-Liste je Server über den Dienst
+  `McpServerTools`, Zeile für den eingebauten Server `t3-code` und JSON-Einfügen im Dialog.
 - **Benutzerordner in der Sidebar** (`fork: user folders`): verschachtelbare Ordner über den
   Projektordnern der Boring-Sidebar, gespeichert in der Servereinstellung `sidebarUserFolders`.
 
@@ -52,6 +53,8 @@ unter `FORK_FILES` gelisteten Dateien (Skills-Dienste, Settings-Seiten, Sidebar-
 | `apps/web/src/components/settings/settingsSearch.ts`                                                                                                  | Pfad `/settings/skills`, Spread von `settingsSearch.fork.ts`                                          |
 | `apps/web/src/components/settings/SettingsBreadcrumb.tsx`                                                                                             | `SettingsBreadcrumb.fork.tsx`                                                                         |
 | `apps/web/src/components/settings/SettingsSidebarNav.tsx`                                                                                             | Icon für `/settings/skills`                                                                           |
+| `apps/web/src/components/settings/McpServerDialog.tsx`                                                                                                | `projectId` speichert pro Projekt, JSON-Einfügen im Namensfeld                                        |
+| `apps/web/src/components/settings/ToolsSettingsPanel.tsx`                                                                                             | Fork-Abschnitte unter den Listen, Menüpunkt und Dialog „Show tools“                                   |
 | `apps/web/src/components/Sidebar.tsx`                                                                                                                 | Benutzerordner über `sidebar/SidebarUserFolders.tsx`                                                  |
 | `apps/web/src/uiStateStore.ts`                                                                                                                        | Import der Altdaten-Migration                                                                         |
 

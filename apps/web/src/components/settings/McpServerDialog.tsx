@@ -1,4 +1,5 @@
 import type { AgentMcpServer, EnvironmentId, McpServerConfig } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts"; // fork: skills
 import { T, useGT, useMessages } from "gt-react";
 import { PlusIcon, XIcon } from "lucide-react";
 import { useId, useRef, useState } from "react";
@@ -32,6 +33,7 @@ import {
   type McpServerDraftProblem,
   type McpVariableDraft,
 } from "./mcpServerForm.logic";
+import { pasteMcpServerJson, useMcpServerSavePatch } from "./mcpServerDialog.fork"; // fork: skills
 
 type Mode =
   | { readonly kind: "add" }
@@ -45,6 +47,7 @@ export function useMcpServerDialog(options: {
   readonly names: ReadonlySet<string>;
   /** After a server is added, by hand or from an agent's config. */
   readonly onAdded?: (name: string, config: McpServerConfig) => void;
+  readonly projectId?: ProjectId; // fork: skills
 }) {
   const [session, setSession] = useState<{ readonly mode: Mode; readonly id: number } | null>(null);
   // Never reset, so a save that finishes late can't match a dialog opened after it.
@@ -64,6 +67,7 @@ export function useMcpServerDialog(options: {
             mode={session.mode}
             environmentId={options.environmentId}
             names={options.names}
+            projectId={options.projectId} // fork: skills
             {...(options.onAdded === undefined ? {} : { onAdded: options.onAdded })}
             // A save that finishes after this dialog was replaced leaves the new one open.
             onClose={() => setSession((current) => (current?.id === session.id ? null : current))}
@@ -97,18 +101,21 @@ function McpServerForm({
   names,
   onAdded,
   onClose,
+  projectId, // fork: skills
 }: {
   readonly mode: Mode;
   readonly environmentId: EnvironmentId;
   readonly names: ReadonlySet<string>;
   readonly onAdded?: (name: string, config: McpServerConfig) => void;
   readonly onClose: () => void;
+  readonly projectId: ProjectId | undefined; // fork: skills
 }) {
   const gt = useGT();
   const m = useMessages();
   const formId = useId();
   const save = useAtomCommand(serverEnvironment.updateSettings, { reportFailure: false });
   const signOut = useAtomCommand(serverEnvironment.mcpGatewaySignOut, { reportFailure: false });
+  const savePatch = useMcpServerSavePatch(environmentId, projectId); // fork: skills
   const [draft, setDraft] = useState(() => initialDraft(mode));
   const [attempted, setAttempted] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -148,7 +155,7 @@ function McpServerForm({
         ? signedOut
         : await save({
             environmentId,
-            input: { patch: { mcpServers: { [name]: config } } },
+            input: { patch: savePatch(name, config) }, // fork: skills
           });
     setSaving(false);
     if (result._tag === "Failure") {
@@ -175,7 +182,9 @@ function McpServerForm({
               : gt`Add ${{ server: mode.name }} to T3 Code`}
         </DialogTitle>
         <DialogDescription>
-          {mode.kind === "import" ? (
+          {projectId !== undefined ? ( // fork: skills
+            <T>Only agents in this project get it.</T> // fork: skills
+          ) : mode.kind === "import" ? ( // fork: skills
             <T>Every agent gets it from T3 Code. The agent's own config stays as it is.</T>
           ) : (
             <T>Every agent in this environment gets it.</T>
@@ -199,6 +208,8 @@ function McpServerForm({
               autoComplete="off"
               spellCheck={false}
               aria-invalid={problem?.field === "name"}
+              placeholder={mode.kind === "add" ? gt`Name, or paste a JSON config` : undefined} // fork: skills
+              onPaste={(event) => pasteMcpServerJson(event, mode.kind === "add", setDraft)} // fork: skills
               onChange={(event) => update({ name: event.target.value })}
             />
           </Field>

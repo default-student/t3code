@@ -44,6 +44,8 @@ import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { Spinner } from "../ui/spinner";
 import { toastManager } from "../ui/toast";
 import { useMcpServerDialog } from "./McpServerDialog";
+import { McpServerForkSections, ShowToolsMenuItem } from "./McpProjectServers.fork"; // fork: skills
+import { useMcpServerToolsDialog } from "./McpServerTools.fork"; // fork: skills
 import { SettingsPageContainer, SettingsRow, SettingsSection } from "./settingsLayout";
 import { useSettingsScope } from "./SettingsScopeContext";
 import {
@@ -169,6 +171,11 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
           onImport={servers.importServer}
         />
       ) : null}
+      <McpServerForkSections
+        environmentId={environmentId}
+        canEdit={canManage && canWriteSettings}
+      />{" "}
+      {/* fork: skills */}
       {servers.dialog}
     </SettingsPageContainer>
   );
@@ -404,6 +411,7 @@ function McpGatewayServerRow({
 }) {
   const gt = useGT();
   const m = useMessages();
+  const serverTools = useMcpServerToolsDialog(environmentId); // fork: skills
   const start = useAtomCommand(serverEnvironment.mcpGatewaySignInStart, { reportFailure: false });
   const complete = useAtomCommand(serverEnvironment.mcpGatewaySignInComplete, {
     reportFailure: false,
@@ -536,6 +544,7 @@ function McpGatewayServerRow({
             </MenuTrigger>
           </EditControl>
           <MenuPopup align="end">
+            <ShowToolsMenuItem onClick={() => serverTools.open(server.name)} /> {/* fork: skills */}
             <MenuItem onClick={() => onEdit(server.name, config)}>
               <T>Edit</T>
             </MenuItem>
@@ -645,6 +654,7 @@ function McpGatewayServerRow({
           </AlertDialogFooter>
         </AlertDialogPopup>
       </AlertDialog>
+      {serverTools.dialog} {/* fork: skills */}
     </>
   );
 }

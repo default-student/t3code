@@ -406,5 +406,48 @@
   "50feb45961cf155f": "Ordner umbenennen",
   "b8d7ef58d403ef48": "Neuer Unterordner",
   "b746ff89419e03ef": "Neuer Ordner",
-  "d5c8fa1b5d3127db": "Ordnername"
+  "d5c8fa1b5d3127db": "Ordnername",
+  "58d884f075e6f0e5": "In T3 Code integriert",
+  "ec75236af4a4eda3": "Server in diesem Projekt",
+  "c29980299ab070e7": [["server"], " in diesem Projekt"],
+  "6eb7921595dd90af": "Tools anzeigen",
+  "2abcbd9d36fe08f0": "Die eigenen Tools von T3 Code: Threads, Aufgaben, Browser und Geräte. Jede Agenten-Sitzung bekommt diesen Server.",
+  "7970195e1ab97b98": "Schalte Server der Umgebung für dieses Projekt ab oder füge Server hinzu, die nur seine Agenten bekommen.",
+  "9c746db11cc57833": "Wie in der Umgebung",
+  "03fe05dc34f7317b": "Für dieses Projekt aktiviert",
+  "1502415f7bd194aa": "Für dieses Projekt deaktiviert",
+  "65aadd1c6352852b": "Ersetzt Server der Umgebung",
+  "b02f8441d8f23a52": "Nur Projekt",
+  "7330c0fa5a7e59fe": "Name, oder JSON-Konfiguration einfügen",
+  "332622e942f7095d": "Nur Agenten in diesem Projekt bekommen ihn.",
+  "9816372f9466d5e9": ["Tools von ", ["server"]],
+  "c79f22e7db42bdcd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Tool von ", ["server"]],
+        "other": [["count"], " Tools von ", ["server"]]
+      }
+    ]
+  ],
+  "b2fab09db63eb18a": "Tools werden abgerufen",
+  "1d7bde9937d266d3": "Tools erneut abrufen",
+  "d5d5b7ac9ce0de9a": ["Die Tools dieses Servers konnten nicht abgerufen werden. ", ["error"]],
+  "a28647068b038d4b": ["Erneutes Abrufen fehlgeschlagen. ", ["error"]],
+  "b3bb68d9a0869f84": "Keine Parameter",
+  "b8408dfddc013dd2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " Parameter"],
+        "other": [["count"], " Parameter"]
+      }
+    ]
+  ],
+  "28e5279531d08aed": "So gestartet, wie ein Agent ihn startet.",
+  "78e88355e86b1c5a": "Dieser Server bietet keine Tools an.",
+  "be481260c73646c4": "Erwartet keine Parameter.",
+  "f2fcad2921e9151e": "Erforderlich"
 }

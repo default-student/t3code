@@ -13,6 +13,11 @@ into T3 Code's list, so every agent gets it. `${NAME}` references come along; ke
 written into the agent's config don't, so the form asks for them again. T3 Code never changes those
 files. A server that signs in with OAuth needs signing in again in T3 Code.
 
+Pasting a server's JSON snippet from its docs (`{"mcpServers": {...}}`) into the name field of
+**Add server** fills in the whole form. **Show tools** in a server's menu starts it the way an agent
+would and lists its tools with their parameters; **Built into T3 Code** does the same for T3 Code's
+own server.
+
 If the file isn't valid JSON or holds a value T3 Code can't read, T3 Code runs on default settings
 until the file is fixed. The server log says what it couldn't read.
 
@@ -129,7 +134,9 @@ exact name. Agents can switch and install skills too, with T3 Code's `t3_skills_
 
 ## Per project
 
-Ask an agent to add a server for one project only, or to switch one off there. In the file,
+In **Settings → Tools**, pick a project at the top: **Servers in this project** switches the
+environment's servers off or on there and adds servers only that project's agents get. You can also
+ask an agent to do it. In the file,
 `projectSettingsOverrides`, keyed by project id, changes these for one project:
 
 ```json

@@ -402,6 +402,49 @@
   "b8d7ef58d403ef48": "New subfolder",
   "b746ff89419e03ef": "New folder",
   "d5c8fa1b5d3127db": "Folder name",
+  "58d884f075e6f0e5": "Built into T3 Code",
+  "ec75236af4a4eda3": "Servers in this project",
+  "c29980299ab070e7": [["server"], " in this project"],
+  "6eb7921595dd90af": "Show tools",
+  "2abcbd9d36fe08f0": "T3 Code's own tools: threads, tasks, the browser and devices. Every agent session gets this server.",
+  "7970195e1ab97b98": "Turn the environment's servers off for this project, or add servers only its agents get.",
+  "9c746db11cc57833": "Use the environment's",
+  "03fe05dc34f7317b": "On for this project",
+  "1502415f7bd194aa": "Off for this project",
+  "65aadd1c6352852b": "Replaces environment's",
+  "b02f8441d8f23a52": "Project only",
+  "7330c0fa5a7e59fe": "Name, or paste a JSON config",
+  "332622e942f7095d": "Only agents in this project get it.",
+  "9816372f9466d5e9": ["Tools of ", ["server"]],
+  "c79f22e7db42bdcd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tool of ", ["server"]],
+        "other": [["count"], " tools of ", ["server"]]
+      }
+    ]
+  ],
+  "b2fab09db63eb18a": "Listing tools",
+  "1d7bde9937d266d3": "List tools again",
+  "d5d5b7ac9ce0de9a": ["Couldn't list this server's tools. ", ["error"]],
+  "a28647068b038d4b": ["Couldn't list them again. ", ["error"]],
+  "b3bb68d9a0869f84": "No parameters",
+  "b8408dfddc013dd2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " parameter"],
+        "other": [["count"], " parameters"]
+      }
+    ]
+  ],
+  "28e5279531d08aed": "Started the way an agent starts it.",
+  "78e88355e86b1c5a": "This server offers no tools.",
+  "be481260c73646c4": "Takes no parameters.",
+  "f2fcad2921e9151e": "Required",
   "58340a699c9ec941": "Side chat",
   "80b5e637e4e2b99b": "Comments must be anchored to a line within the diff.",
   "ee478f4526b4ca8f": "Thread",

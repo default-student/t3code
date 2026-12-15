@@ -32,9 +32,11 @@ EXPECTED=(
   "skills|apps/web/src/components/chat/useComposerSend.ts|2"
   "skills|apps/web/src/components/chat/useMultipleModelSend.ts|4"
   "skills|apps/web/src/components/chat/useProviderWorkspaceSnapshotRefresh.ts|1"
+  "skills|apps/web/src/components/settings/McpServerDialog.tsx|13"
   "skills|apps/web/src/components/settings/SettingsBreadcrumb.tsx|4"
   "skills|apps/web/src/components/settings/SettingsSidebarNav.tsx|2"
   "skills|apps/web/src/components/settings/settingsSearch.ts|6"
+  "skills|apps/web/src/components/settings/ToolsSettingsPanel.tsx|6"
   "skills|apps/web/src/composerDraftStore.ts|11"
   "user folders|apps/web/src/uiStateStore.ts|1"
   "skills|packages/client-runtime/src/operations/commands.ts|2"
@@ -92,6 +94,11 @@ FORK_FILES=(
   apps/web/src/components/settings/SkillList.tsx
   apps/web/src/components/settings/SkillsSettings.tsx
   apps/web/src/components/settings/skillsSettings.logic.fork.test.ts
+  apps/web/src/components/settings/McpProjectServers.fork.tsx
+  apps/web/src/components/settings/McpServerTools.fork.tsx
+  apps/web/src/components/settings/mcpServerDialog.fork.ts
+  apps/web/src/components/settings/mcpServers.logic.fork.ts
+  apps/web/src/components/settings/mcpServers.logic.fork.test.ts
   apps/web/src/components/settings/skillsSettings.logic.fork.ts
   apps/web/src/components/settings/TruncatedText.tsx
   apps/web/src/components/settings/useEscapeToList.ts

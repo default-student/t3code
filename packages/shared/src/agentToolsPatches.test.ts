@@ -1,7 +1,11 @@
 import { DEFAULT_SERVER_SETTINGS, ProjectId, ServerSettings } from "@t3tools/contracts";
 import { describe, expect, it } from "vite-plus/test";
 
-import { mcpServerEnabledPatch, skillsDisabledPatch } from "./agentToolsPatches.ts";
+import {
+  mcpServerEnabledPatch,
+  mcpServerProjectPatch,
+  skillsDisabledPatch,
+} from "./agentToolsPatches.ts";
 import { resolveProjectSettings } from "./projectSettings.ts";
 import { applyServerSettingsPatch } from "./serverSettings.ts";
 
@@ -66,5 +70,36 @@ describe("server switches", () => {
       mcpServerEnabledPatch(off, projectId, "linear", true)!,
     );
     expect(back.projectSettingsOverrides[projectId]).toBeUndefined();
+  });
+});
+
+describe("project servers", () => {
+  it("replaces the environment's server for one project and brings it back on removal", () => {
+    const environment = {
+      enabled: true,
+      transport: { type: "http" as const, url: "https://example.com/mcp", headers: [] },
+    };
+    const own = {
+      enabled: true,
+      transport: { type: "stdio" as const, command: "npx", args: ["local-mcp"], env: [] },
+    };
+    const settings = {
+      ...DEFAULT_SERVER_SETTINGS,
+      mcpServers: { docs: environment },
+    } satisfies ServerSettings;
+    const added = applyServerSettingsPatch(
+      settings,
+      mcpServerProjectPatch(settings, projectId, "docs", own),
+    );
+    expect(resolveProjectSettings(added, projectId).settings.mcpServers.docs).toEqual(own);
+    expect(added.mcpServers.docs).toEqual(environment);
+    const removed = applyServerSettingsPatch(
+      added,
+      mcpServerProjectPatch(added, projectId, "docs", null),
+    );
+    expect(removed.projectSettingsOverrides[projectId]).toBeUndefined();
+    expect(resolveProjectSettings(removed, projectId).settings.mcpServers.docs).toEqual(
+      environment,
+    );
   });
 });

@@ -120,3 +120,21 @@ export function mcpServerEnabledPatch(
   }
   return projectOverridePatch(settings, projectId, "mcpServers", entries);
 }
+
+/**
+ * Add, replace or drop a project's own MCP server. Null removes the project's entry, which
+ * brings back the environment's server of that name if there is one.
+ */
+export function mcpServerProjectPatch(
+  settings: Pick<ServerSettings, "projectSettingsOverrides">,
+  projectId: ProjectId,
+  name: string,
+  entry: McpServerProjectOverride | null,
+): ServerSettingsPatch {
+  const entries: Record<string, McpServerProjectOverride> = {
+    ...settings.projectSettingsOverrides[projectId]?.mcpServers,
+  };
+  if (entry === null) delete entries[name];
+  else entries[name] = entry;
+  return projectOverridePatch(settings, projectId, "mcpServers", entries);
+}

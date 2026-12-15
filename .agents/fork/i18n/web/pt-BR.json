@@ -408,5 +408,50 @@
   "50feb45961cf155f": "Renomear pasta",
   "b8d7ef58d403ef48": "Nova subpasta",
   "b746ff89419e03ef": "Nova pasta",
-  "d5c8fa1b5d3127db": "Nome da pasta"
+  "d5c8fa1b5d3127db": "Nome da pasta",
+  "58d884f075e6f0e5": "Integrado ao T3 Code",
+  "ec75236af4a4eda3": "Servidores neste projeto",
+  "c29980299ab070e7": [["server"], " neste projeto"],
+  "6eb7921595dd90af": "Ver ferramentas",
+  "2abcbd9d36fe08f0": "As ferramentas próprias do T3 Code: threads, tarefas, o navegador e dispositivos. Toda sessão de agente recebe este servidor.",
+  "7970195e1ab97b98": "Desative neste projeto servidores do ambiente ou adicione servidores que só os agentes dele recebem.",
+  "9c746db11cc57833": "Usar o do ambiente",
+  "03fe05dc34f7317b": "Ativado neste projeto",
+  "1502415f7bd194aa": "Desativado neste projeto",
+  "65aadd1c6352852b": "Substitui o do ambiente",
+  "b02f8441d8f23a52": "Só o projeto",
+  "7330c0fa5a7e59fe": "Nome, ou cole uma configuração JSON",
+  "332622e942f7095d": "Só os agentes deste projeto o recebem.",
+  "9816372f9466d5e9": ["Ferramentas de ", ["server"]],
+  "c79f22e7db42bdcd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " ferramenta de ", ["server"]],
+        "many": [["count"], " ferramentas de ", ["server"]],
+        "other": [["count"], " ferramentas de ", ["server"]]
+      }
+    ]
+  ],
+  "b2fab09db63eb18a": "Buscando ferramentas",
+  "1d7bde9937d266d3": "Buscar ferramentas novamente",
+  "d5d5b7ac9ce0de9a": ["Não foi possível buscar as ferramentas deste servidor. ", ["error"]],
+  "a28647068b038d4b": ["Não foi possível buscá-las novamente. ", ["error"]],
+  "b3bb68d9a0869f84": "Sem parâmetros",
+  "b8408dfddc013dd2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " parâmetro"],
+        "many": [["count"], " parâmetros"],
+        "other": [["count"], " parâmetros"]
+      }
+    ]
+  ],
+  "28e5279531d08aed": "Iniciado como um agente o inicia.",
+  "78e88355e86b1c5a": "Este servidor não oferece ferramentas.",
+  "be481260c73646c4": "Não recebe parâmetros.",
+  "f2fcad2921e9151e": "Obrigatório"
 }

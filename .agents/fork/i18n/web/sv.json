@@ -401,5 +401,48 @@
   "50feb45961cf155f": "Byt namn på mapp",
   "b8d7ef58d403ef48": "Ny undermapp",
   "b746ff89419e03ef": "Ny mapp",
-  "d5c8fa1b5d3127db": "Mappnamn"
+  "d5c8fa1b5d3127db": "Mappnamn",
+  "58d884f075e6f0e5": "Inbyggd i T3 Code",
+  "ec75236af4a4eda3": "Servrar i det här projektet",
+  "c29980299ab070e7": [["server"], " i det här projektet"],
+  "6eb7921595dd90af": "Visa verktyg",
+  "2abcbd9d36fe08f0": "T3 Codes egna verktyg: trådar, uppgifter, webbläsaren och enheter. Varje agentsession får den här servern.",
+  "7970195e1ab97b98": "Stäng av miljöns servrar för det här projektet, eller lägg till servrar som bara dess agenter får.",
+  "9c746db11cc57833": "Använd miljöns",
+  "03fe05dc34f7317b": "På för det här projektet",
+  "1502415f7bd194aa": "Av för det här projektet",
+  "65aadd1c6352852b": "Ersätter miljöns",
+  "b02f8441d8f23a52": "Bara projektet",
+  "7330c0fa5a7e59fe": "Namn, eller klistra in en JSON-konfiguration",
+  "332622e942f7095d": "Bara agenter i det här projektet får den.",
+  "9816372f9466d5e9": ["Verktyg i ", ["server"]],
+  "c79f22e7db42bdcd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " verktyg i ", ["server"]],
+        "other": [["count"], " verktyg i ", ["server"]]
+      }
+    ]
+  ],
+  "b2fab09db63eb18a": "Hämtar verktyg",
+  "1d7bde9937d266d3": "Hämta verktyg igen",
+  "d5d5b7ac9ce0de9a": ["Kunde inte hämta serverns verktyg. ", ["error"]],
+  "a28647068b038d4b": ["Kunde inte hämta dem igen. ", ["error"]],
+  "b3bb68d9a0869f84": "Inga parametrar",
+  "b8408dfddc013dd2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " parameter"],
+        "other": [["count"], " parametrar"]
+      }
+    ]
+  ],
+  "28e5279531d08aed": "Startad på samma sätt som en agent startar den.",
+  "78e88355e86b1c5a": "Den här servern erbjuder inga verktyg.",
+  "be481260c73646c4": "Tar inga parametrar.",
+  "f2fcad2921e9151e": "Obligatorisk"
 }

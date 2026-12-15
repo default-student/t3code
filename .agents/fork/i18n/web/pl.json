@@ -401,5 +401,52 @@
   "50feb45961cf155f": "Zmień nazwę folderu",
   "b8d7ef58d403ef48": "Nowy podfolder",
   "b746ff89419e03ef": "Nowy folder",
-  "d5c8fa1b5d3127db": "Nazwa folderu"
+  "d5c8fa1b5d3127db": "Nazwa folderu",
+  "58d884f075e6f0e5": "Wbudowany w T3 Code",
+  "ec75236af4a4eda3": "Serwery w tym projekcie",
+  "c29980299ab070e7": [["server"], " w tym projekcie"],
+  "6eb7921595dd90af": "Pokaż narzędzia",
+  "2abcbd9d36fe08f0": "Własne narzędzia T3 Code: wątki, zadania, przeglądarka i urządzenia. Każda sesja agenta dostaje ten serwer.",
+  "7970195e1ab97b98": "Wyłącz dla tego projektu serwery środowiska albo dodaj serwery, które dostaną tylko jego agenci.",
+  "9c746db11cc57833": "Użyj ustawienia środowiska",
+  "03fe05dc34f7317b": "Włączony w tym projekcie",
+  "1502415f7bd194aa": "Wyłączony w tym projekcie",
+  "65aadd1c6352852b": "Zastępuje serwer środowiska",
+  "b02f8441d8f23a52": "Tylko projekt",
+  "7330c0fa5a7e59fe": "Nazwa lub wklej konfigurację JSON",
+  "332622e942f7095d": "Dostaną go tylko agenci w tym projekcie.",
+  "9816372f9466d5e9": ["Narzędzia: ", ["server"]],
+  "c79f22e7db42bdcd": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["server"], ": ", ["count"], " narzędzie"],
+        "few": [["server"], ": ", ["count"], " narzędzia"],
+        "many": [["server"], ": ", ["count"], " narzędzi"],
+        "other": [["server"], ": ", ["count"], " narzędzia"]
+      }
+    ]
+  ],
+  "b2fab09db63eb18a": "Pobieranie narzędzi",
+  "1d7bde9937d266d3": "Pobierz narzędzia ponownie",
+  "d5d5b7ac9ce0de9a": ["Nie udało się pobrać narzędzi tego serwera. ", ["error"]],
+  "a28647068b038d4b": ["Nie udało się pobrać ich ponownie. ", ["error"]],
+  "b3bb68d9a0869f84": "Brak parametrów",
+  "b8408dfddc013dd2": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " parametr"],
+        "few": [["count"], " parametry"],
+        "many": [["count"], " parametrów"],
+        "other": [["count"], " parametru"]
+      }
+    ]
+  ],
+  "28e5279531d08aed": "Uruchomiony tak, jak uruchamia go agent.",
+  "78e88355e86b1c5a": "Ten serwer nie oferuje narzędzi.",
+  "be481260c73646c4": "Nie przyjmuje parametrów.",
+  "f2fcad2921e9151e": "Wymagany"
 }
