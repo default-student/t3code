@@ -1,6 +1,6 @@
-# Fork: Skills und Benutzerordner
+# Fork: Skills, Benutzerordner und Android-Benachrichtigungen
 
-Dieser Fork von `pingdotgg/t3code` ergänzt zwei Funktionen:
+Dieser Fork von `pingdotgg/t3code` ergänzt drei Funktionen:
 
 - **Skills** (`fork: skills`): eigene Seite Einstellungen > Skills listet Skills, installiert,
   aktualisiert und entfernt sie (`skills`-CLI), bietet T3-MCP-Tools `t3_skills_*` und erlaubt pro
@@ -11,6 +11,18 @@ Dieser Fork von `pingdotgg/t3code` ergänzt zwei Funktionen:
   `McpServerTools`, Zeile für den eingebauten Server `t3-code` und JSON-Einfügen im Dialog.
 - **Benutzerordner in der Sidebar** (`fork: user folders`): verschachtelbare Ordner über den
   Projektordnern der Boring-Sidebar, gespeichert in der Servereinstellung `sidebarUserFolders`.
+- **Android-Benachrichtigungen ohne Firebase** (`fork: android notifications`): Einstellungen >
+  Benachrichtigungen > „Ohne T3 Connect“. Ein Foreground Service im Expo-Modul
+  `apps/mobile/modules/t3-local-notifications` hält pro direkt gekoppelter Umgebung (LAN,
+  Tailscale, eigene Adresse, keine Relay-Routen) einen SSE-Strom auf
+  `/api/fork/agent-notifications` offen und zeigt daraus Meldungen (Freigabe, Frage, fertig,
+  fehlgeschlagen). Die Zustände berechnet der Server mit denselben Funktionen wie das Relay
+  (`LocalAgentNotifications.fork.ts`). Die App stellt pro Umgebung einen Pairing-Code aus, den
+  der native Dienst gegen eine eigene Sitzung nur mit `orchestration:read` tauscht (30 Tage,
+  sichtbar und widerrufbar unter Sharing & access, wird beim App-Start erneuert). Ausschalten
+  oder „Beenden“ in der dauerhaften Benachrichtigung stoppt den Dienst, Ausschalten widerruft
+  die Sitzungen. Der Firebase-Weg von Upstream bleibt unverändert und wird nur nicht genutzt,
+  der Fork-APK hat keine `google-services.json`.
 
 ## Aufbau
 
@@ -57,6 +69,12 @@ unter `FORK_FILES` gelisteten Dateien (Skills-Dienste, Settings-Seiten, Sidebar-
 | `apps/web/src/components/settings/ToolsSettingsPanel.tsx`                                                                                             | Fork-Abschnitte unter den Listen, Menüpunkt und Dialog „Show tools“                                   |
 | `apps/web/src/components/Sidebar.tsx`                                                                                                                 | Benutzerordner über `sidebar/SidebarUserFolders.tsx`                                                  |
 | `apps/web/src/uiStateStore.ts`                                                                                                                        | Import der Altdaten-Migration                                                                         |
+| `apps/server/src/relay/AgentAwarenessRelay.ts`                                                                                                        | Re-Export der Zustandsfunktionen für `LocalAgentNotifications.fork.ts`                                |
+| `apps/server/src/server.ts`                                                                                                                           | Route `LocalAgentNotifications.layer`                                                                 |
+| `apps/mobile/src/App.tsx`                                                                                                                             | `installLocalNotificationsRefresh` (Sitzungen erneuern)                                               |
+| `apps/mobile/src/features/agent-awareness/androidNotifications.ts`                                                                                    | sichtbarer Thread an den nativen Dienst                                                               |
+| `apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx`                                                                              | `LocalNotificationsSection.fork.tsx` in beiden Varianten, T3-Connect-Hinweis aus                      |
+| `apps/mobile/src/features/settings/SettingsRouteScreen.tsx`                                                                                           | Eintrag „Notifications“ auch in Builds ohne T3 Connect                                                |
 
 Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelcontextprotocol/sdk`,
 `skills`), `pnpm-workspace.yaml` (Katalog), `packages/{shared,provider-core}/package.json`
@@ -91,10 +109,16 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
   - Alles grün: Push auf `fork/main` und Start von `fork-release.yml`.
 - `.github/workflows/fork-release.yml` baut die Linux-AppImage als Version `<upstream>-fork.<n>`
   und veröffentlicht sie als Release dieses Repos. Der Updater der App liest dieses Repo.
+  Danach hängt `fork-android-apk.yml` ein signiertes APK (arm64, Paket `com.t3tools.t3code`,
+  ohne Firebase, ohne OTA-Updates) an dasselbe Release. Einzeln startbar mit
+  `gh workflow run fork-android-apk.yml -f tag=<tag>`. Braucht die Secrets
+  `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
+  `ANDROID_KEY_PASSWORD`; immer derselbe Keystore, sonst lässt sich das APK nicht über das
+  vorige installieren.
 - Das Secret `FORK_SYNC_TOKEN` (Fine-grained Token, nur dieses Repo, Contents und Workflows
   schreiben) ist nötig, weil `GITHUB_TOKEN` keine Upstream-Commits pushen darf, die Workflows
   ändern.
-- Die Upstream-Workflows sind im Fork deaktiviert (`gh workflow disable`), nur die beiden
+- Die Upstream-Workflows sind im Fork deaktiviert (`gh workflow disable`), nur die
   `fork-*`-Workflows laufen.
 
 ## Upstream übernehmen
@@ -112,7 +136,7 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
 6. `vp run check` im Repo-Wurzelverzeichnis (Format, Lint und Typen).
 7. Tests: `vp test run` in `apps/web`, `packages/contracts`, `packages/shared`,
    `packages/client-runtime`; im Server `vp test run src/skills src/mcpServers src/mcp
-   src/serverSettings.test.ts src/auth src/ws.test.ts src/provider`.
+   src/serverSettings.test.ts src/auth src/ws.test.ts src/provider src/relay`.
 8. `node scripts/i18n-check.ts`, dann den Merge committen.
 
 Erfahrungen aus v0.1.16:

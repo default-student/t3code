@@ -78,5 +78,52 @@
         "other": ["Intentó quitar skills ", ["count"], " veces"]
       }
     ]
-  ]
+  ],
+  "4ca2baf7556ee2af": "Esperando respuesta",
+  "3b7de79b65166d73": "Agente terminado",
+  "15881a0497fee4dd": "El agente falló",
+  "5e59366ea6bcfdb6": "Conexión en segundo plano",
+  "0bfd91927491e46f": "Vigilando tus agentes",
+  "923433741e1c10a2": "Conectado",
+  "31425545ee301411": ["Agentes trabajando: ", ["count"]],
+  "fffff78b5a817dfb": ["Conectando (", ["connected"], " de ", ["total"], ")"],
+  "6b7768f2bc084594": "No hay entornos que vigilar",
+  "d7d74ac6a9f96f6a": "Detener",
+  "39c8c3080dffbef6": "No se pudieron configurar las notificaciones en segundo plano para este entorno.",
+  "2fef928e3c05c086": "Notificaciones de Android",
+  "e79d5026a414a970": [
+    "Mantiene una conexión con tus entornos y te avisa sin ",
+    ["product"],
+    ". Muestra una notificación permanente."
+  ],
+  "e6a2689b262e1622": [
+    "No hay entornos vinculados directamente. Los entornos a través de ",
+    ["product"],
+    " se omiten."
+  ],
+  "7f60a8f872036520": [
+    "La sesión caducó para ",
+    ["environments"],
+    ". Abre la app con conexión para renovarla."
+  ],
+  "db685ae4da521194": ["Vigilando ", ["count"], " de ", ["total"], " entornos."],
+  "715b920aaadba006": "No se pudieron iniciar las notificaciones en segundo plano.",
+  "b39c50c3362d2a75": "Activa las notificaciones en los Ajustes del sistema para recibir avisos de los agentes.",
+  "588f89dbdc8967cc": "Se omitieron algunos entornos",
+  "02a4f2e198696332": [
+    "No se pudieron configurar las notificaciones para ",
+    ["environments"],
+    ". Puede que tu sesión allí no pueda crear códigos de vinculación o que el entorno esté sin conexión."
+  ],
+  "6cc8b857f366f620": "Permitir uso en segundo plano",
+  "5bf2ee083d7a8e56": [
+    "Android pausa el acceso a la red de las apps con optimización de batería, así que los avisos llegan tarde mientras el teléfono reposa. Permite que ",
+    ["product"],
+    " funcione sin restricciones."
+  ],
+  "0c45f69abad59a2f": ["Sin ", ["product"]],
+  "5bf78ae392151908": "Notificaciones en segundo plano",
+  "f72875e001de7834": "Optimización de batería",
+  "2f661ad40d04c38a": "Sin restricciones",
+  "948f8fa6be8f4a15": "Restringido, los avisos pueden llegar tarde"
 }

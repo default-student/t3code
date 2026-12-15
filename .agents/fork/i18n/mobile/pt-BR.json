@@ -78,5 +78,52 @@
         "other": ["Tentou remover skills ", ["count"], " vezes"]
       }
     ]
-  ]
+  ],
+  "4ca2baf7556ee2af": "Aguardando resposta",
+  "3b7de79b65166d73": "Agente concluído",
+  "15881a0497fee4dd": "O agente falhou",
+  "5e59366ea6bcfdb6": "Conexão em segundo plano",
+  "0bfd91927491e46f": "Acompanhando seus agentes",
+  "923433741e1c10a2": "Conectado",
+  "31425545ee301411": ["Agentes trabalhando: ", ["count"]],
+  "fffff78b5a817dfb": ["Conectando (", ["connected"], " de ", ["total"], ")"],
+  "6b7768f2bc084594": "Nenhum ambiente para acompanhar",
+  "d7d74ac6a9f96f6a": "Parar",
+  "39c8c3080dffbef6": "Não foi possível configurar as notificações em segundo plano para este ambiente.",
+  "2fef928e3c05c086": "Notificações do Android",
+  "e79d5026a414a970": [
+    "Mantém uma conexão com seus ambientes e avisa você sem o ",
+    ["product"],
+    ". Mostra uma notificação contínua."
+  ],
+  "e6a2689b262e1622": [
+    "Nenhum ambiente pareado diretamente. Ambientes via ",
+    ["product"],
+    " são ignorados."
+  ],
+  "7f60a8f872036520": [
+    "O login expirou para ",
+    ["environments"],
+    ". Abra o app conectado para renová-lo."
+  ],
+  "db685ae4da521194": ["Acompanhando ", ["count"], " de ", ["total"], " ambientes."],
+  "715b920aaadba006": "Não foi possível iniciar as notificações em segundo plano.",
+  "b39c50c3362d2a75": "Ative as notificações nos Ajustes do sistema para receber alertas dos agentes.",
+  "588f89dbdc8967cc": "Alguns ambientes foram ignorados",
+  "02a4f2e198696332": [
+    "Não foi possível configurar as notificações para ",
+    ["environments"],
+    ". Sua sessão lá pode não ter permissão para criar códigos de pareamento, ou o ambiente está offline."
+  ],
+  "6cc8b857f366f620": "Permitir uso em segundo plano",
+  "5bf2ee083d7a8e56": [
+    "O Android pausa o acesso à rede de apps com otimização de bateria, então os alertas chegam atrasados enquanto o telefone está em repouso. Permita que o ",
+    ["product"],
+    " funcione sem restrições."
+  ],
+  "0c45f69abad59a2f": ["Sem ", ["product"]],
+  "5bf78ae392151908": "Notificações em segundo plano",
+  "f72875e001de7834": "Otimização de bateria",
+  "2f661ad40d04c38a": "Sem restrições",
+  "948f8fa6be8f4a15": "Restrito, os alertas podem atrasar"
 }

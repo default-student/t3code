@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 
-FEATURES=("skills" "user folders")
+FEATURES=("skills" "user folders" "android notifications")
 marker_pattern() { printf '(//|/\\*) fork: %s' "$1"; }
 
 # "<feature>|<upstream file>|<expected count of lines with the marker>"
@@ -53,6 +53,12 @@ EXPECTED=(
   "skills|packages/contracts/src/rpc.ts|3"
   "user folders|packages/contracts/src/settings.ts|3"
   "skills|packages/shared/src/t3McpToolPresentation.ts|3"
+  "android notifications|apps/server/src/relay/AgentAwarenessRelay.ts|1"
+  "android notifications|apps/server/src/server.ts|2"
+  "android notifications|apps/mobile/src/App.tsx|2"
+  "android notifications|apps/mobile/src/features/agent-awareness/androidNotifications.ts|2"
+  "android notifications|apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx|5"
+  "android notifications|apps/mobile/src/features/settings/SettingsRouteScreen.tsx|2"
 )
 
 # Files the fork owns outright; upstream does not have them.
@@ -125,6 +131,21 @@ FORK_FILES=(
   packages/shared/src/t3McpToolPresentation.fork.ts
   .agents/fork/README.md
   .agents/fork/regenerate-fork-i18n.mjs
+  .github/workflows/fork-android-apk.yml
+  apps/server/src/relay/LocalAgentNotifications.fork.ts
+  apps/server/src/relay/LocalAgentNotifications.fork.test.ts
+  apps/mobile/src/features/agent-awareness/localNotifications.fork.ts
+  apps/mobile/src/features/agent-awareness/localNotificationsNative.fork.ts
+  apps/mobile/src/features/settings/LocalNotificationsSection.fork.tsx
+  apps/mobile/modules/t3-local-notifications/expo-module.config.json
+  apps/mobile/modules/t3-local-notifications/android/build.gradle
+  apps/mobile/modules/t3-local-notifications/android/src/main/AndroidManifest.xml
+  apps/mobile/modules/t3-local-notifications/android/src/main/res/drawable/local_agent_mark.xml
+  apps/mobile/modules/t3-local-notifications/android/src/main/java/expo/modules/t3localnotifications/LocalAlerts.kt
+  apps/mobile/modules/t3-local-notifications/android/src/main/java/expo/modules/t3localnotifications/LocalNotificationService.kt
+  apps/mobile/modules/t3-local-notifications/android/src/main/java/expo/modules/t3localnotifications/LocalNotificationStore.kt
+  apps/mobile/modules/t3-local-notifications/android/src/main/java/expo/modules/t3localnotifications/T3LocalNotificationsModule.kt
+  apps/mobile/modules/t3-local-notifications/android/src/test/java/expo/modules/t3localnotifications/AlertPolicyTest.kt
 )
 
 status=0

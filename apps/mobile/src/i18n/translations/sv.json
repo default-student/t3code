@@ -79,6 +79,53 @@
       }
     ]
   ],
+  "4ca2baf7556ee2af": "Väntar på svar",
+  "3b7de79b65166d73": "Agenten är klar",
+  "15881a0497fee4dd": "Agenten misslyckades",
+  "5e59366ea6bcfdb6": "Bakgrundsanslutning",
+  "0bfd91927491e46f": "Bevakar dina agenter",
+  "923433741e1c10a2": "Ansluten",
+  "31425545ee301411": ["Agenter som arbetar: ", ["count"]],
+  "fffff78b5a817dfb": ["Ansluter (", ["connected"], " av ", ["total"], ")"],
+  "6b7768f2bc084594": "Inga miljöer att bevaka",
+  "d7d74ac6a9f96f6a": "Stoppa",
+  "39c8c3080dffbef6": "Det gick inte att konfigurera bakgrundsaviseringar för den här miljön.",
+  "2fef928e3c05c086": "Android-aviseringar",
+  "e79d5026a414a970": [
+    "Håller en anslutning till dina miljöer och aviserar dig utan ",
+    ["product"],
+    ". Visar en beständig avisering."
+  ],
+  "e6a2689b262e1622": [
+    "Inga direktparkopplade miljöer. Miljöer via ",
+    ["product"],
+    " hoppas över."
+  ],
+  "7f60a8f872036520": [
+    "Inloggningen har gått ut för ",
+    ["environments"],
+    ". Öppna appen när du är ansluten för att förnya den."
+  ],
+  "db685ae4da521194": ["Bevakar ", ["count"], " av ", ["total"], " miljöer."],
+  "715b920aaadba006": "Det gick inte att starta bakgrundsaviseringar.",
+  "b39c50c3362d2a75": "Aktivera aviseringar i systeminställningarna för att få agentaviseringar.",
+  "588f89dbdc8967cc": "Vissa miljöer hoppades över",
+  "02a4f2e198696332": [
+    "Det gick inte att konfigurera aviseringar för ",
+    ["environments"],
+    ". Din session där kanske inte får skapa parkopplingskoder, eller så är miljön offline."
+  ],
+  "6cc8b857f366f620": "Tillåt bakgrundsanvändning",
+  "5bf2ee083d7a8e56": [
+    "Android pausar nätverksåtkomst för appar med batterioptimering, så aviseringar kommer sent när telefonen vilar. Låt ",
+    ["product"],
+    " köras utan begränsningar."
+  ],
+  "0c45f69abad59a2f": ["Utan ", ["product"]],
+  "5bf78ae392151908": "Bakgrundsaviseringar",
+  "f72875e001de7834": "Batterioptimering",
+  "2f661ad40d04c38a": "Obegränsad",
+  "948f8fa6be8f4a15": "Begränsad, aviseringar kan bli sena",
   "20bcb51b72f81d18": "Läs in ändå",
   "ff043b6f11a3c75e": "Filen är för stor för att förhandsgranska.",
   "1cddd78588e82fc5": "Chattar",

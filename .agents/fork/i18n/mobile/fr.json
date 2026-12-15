@@ -78,5 +78,52 @@
         "other": ["Tentative de supprimer des skills ", ["count"], " fois"]
       }
     ]
-  ]
+  ],
+  "4ca2baf7556ee2af": "En attente de réponse",
+  "3b7de79b65166d73": "Agent terminé",
+  "15881a0497fee4dd": "L'agent a échoué",
+  "5e59366ea6bcfdb6": "Connexion en arrière-plan",
+  "0bfd91927491e46f": "Surveillance de vos agents",
+  "923433741e1c10a2": "Connecté",
+  "31425545ee301411": ["Agents en cours : ", ["count"]],
+  "fffff78b5a817dfb": ["Connexion (", ["connected"], " sur ", ["total"], ")"],
+  "6b7768f2bc084594": "Aucun environnement à surveiller",
+  "d7d74ac6a9f96f6a": "Arrêter",
+  "39c8c3080dffbef6": "Impossible de configurer les notifications en arrière-plan pour cet environnement.",
+  "2fef928e3c05c086": "Notifications Android",
+  "e79d5026a414a970": [
+    "Garde une connexion à vos environnements et vous avertit sans ",
+    ["product"],
+    ". Affiche une notification permanente."
+  ],
+  "e6a2689b262e1622": [
+    "Aucun environnement associé directement. Les environnements via ",
+    ["product"],
+    " sont ignorés."
+  ],
+  "7f60a8f872036520": [
+    "Session expirée pour ",
+    ["environments"],
+    ". Ouvrez l'app avec une connexion pour la renouveler."
+  ],
+  "db685ae4da521194": ["Surveillance de ", ["count"], " environnements sur ", ["total"], "."],
+  "715b920aaadba006": "Impossible de démarrer les notifications en arrière-plan.",
+  "b39c50c3362d2a75": "Activez les notifications dans les Réglages du système pour recevoir les alertes des agents.",
+  "588f89dbdc8967cc": "Certains environnements ont été ignorés",
+  "02a4f2e198696332": [
+    "Impossible de configurer les notifications pour ",
+    ["environments"],
+    ". Votre session là-bas ne peut peut-être pas créer de codes d'association, ou l'environnement est hors ligne."
+  ],
+  "6cc8b857f366f620": "Autoriser l'utilisation en arrière-plan",
+  "5bf2ee083d7a8e56": [
+    "Android suspend l'accès réseau des apps soumises à l'optimisation de la batterie, donc les alertes arrivent en retard quand le téléphone est en veille. Autorisez ",
+    ["product"],
+    " à fonctionner sans restriction."
+  ],
+  "0c45f69abad59a2f": ["Sans ", ["product"]],
+  "5bf78ae392151908": "Notifications en arrière-plan",
+  "f72875e001de7834": "Optimisation de la batterie",
+  "2f661ad40d04c38a": "Sans restriction",
+  "948f8fa6be8f4a15": "Restreint, les alertes peuvent arriver en retard"
 }

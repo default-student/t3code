@@ -78,5 +78,52 @@
         "other": ["Tried to remove skills ", ["count"], " times"]
       }
     ]
-  ]
+  ],
+  "4ca2baf7556ee2af": "Czeka na odpowiedź",
+  "3b7de79b65166d73": "Agent skończył",
+  "15881a0497fee4dd": "Agent zakończył się błędem",
+  "5e59366ea6bcfdb6": "Połączenie w tle",
+  "0bfd91927491e46f": "Obserwuję Twoje agenty",
+  "923433741e1c10a2": "Połączono",
+  "31425545ee301411": ["Pracujące agenty: ", ["count"]],
+  "fffff78b5a817dfb": ["Łączenie (", ["connected"], " z ", ["total"], ")"],
+  "6b7768f2bc084594": "Brak środowisk do obserwowania",
+  "d7d74ac6a9f96f6a": "Zatrzymaj",
+  "39c8c3080dffbef6": "Nie udało się skonfigurować powiadomień w tle dla tego środowiska.",
+  "2fef928e3c05c086": "Powiadomienia Androida",
+  "e79d5026a414a970": [
+    "Utrzymuje połączenie ze środowiskami i powiadamia bez ",
+    ["product"],
+    ". Wyświetla stałe powiadomienie."
+  ],
+  "e6a2689b262e1622": [
+    "Brak bezpośrednio sparowanych środowisk. Środowiska przez ",
+    ["product"],
+    " są pomijane."
+  ],
+  "7f60a8f872036520": [
+    "Logowanie wygasło dla ",
+    ["environments"],
+    ". Otwórz aplikację z połączeniem, aby je odnowić."
+  ],
+  "db685ae4da521194": ["Obserwowane środowiska: ", ["count"], " z ", ["total"], "."],
+  "715b920aaadba006": "Nie udało się uruchomić powiadomień w tle.",
+  "b39c50c3362d2a75": "Włącz powiadomienia w ustawieniach systemu, aby otrzymywać alerty agentów.",
+  "588f89dbdc8967cc": "Pominięto niektóre środowiska",
+  "02a4f2e198696332": [
+    "Nie udało się skonfigurować powiadomień dla ",
+    ["environments"],
+    ". Twoja sesja może nie mieć uprawnień do tworzenia kodów parowania albo środowisko jest offline."
+  ],
+  "6cc8b857f366f620": "Zezwól na działanie w tle",
+  "5bf2ee083d7a8e56": [
+    "Android wstrzymuje dostęp do sieci aplikacjom z optymalizacją baterii, więc alerty docierają z opóźnieniem, gdy telefon jest uśpiony. Pozwól ",
+    ["product"],
+    " działać bez ograniczeń."
+  ],
+  "0c45f69abad59a2f": ["Bez ", ["product"]],
+  "5bf78ae392151908": "Powiadomienia w tle",
+  "f72875e001de7834": "Optymalizacja baterii",
+  "2f661ad40d04c38a": "Bez ograniczeń",
+  "948f8fa6be8f4a15": "Ograniczone, alerty mogą się opóźniać"
 }

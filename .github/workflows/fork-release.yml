@@ -1,6 +1,7 @@
 # Fork only: builds the Linux AppImage from fork/main and publishes it as a GitHub release
-# of this repository. The app's updater reads its feed from GITHUB_REPOSITORY, so installed
-# fork builds update from this repository, not from upstream.
+# of this repository, then attaches the Android APK (fork-android-apk.yml). The app's updater
+# reads its feed from GITHUB_REPOSITORY, so installed fork builds update from this repository,
+# not from upstream.
 name: Fork release
 
 on:
@@ -22,6 +23,8 @@ jobs:
     if: github.repository == 'default-student/t3code'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
+    outputs:
+      tag: v${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
@@ -90,4 +93,11 @@ jobs:
           gh release create "v$VERSION" "${assets[@]}" \
             --target fork/main \
             --title "T3 Code Fork $VERSION" \
-            --notes "Basis: upstream \`$UPSTREAM_TAG\`. Enthält die Fork-Änderungen aus \`.agents/fork/README.md\` (Ordner in der Sidebar, Skills-Verwaltung)."
+            --notes "Basis: upstream \`$UPSTREAM_TAG\`. Enthält die Fork-Änderungen aus \`.agents/fork/README.md\` (Ordner in der Sidebar, Skills-Verwaltung, Android-Benachrichtigungen ohne Firebase)."
+
+  android:
+    needs: appimage
+    uses: ./.github/workflows/fork-android-apk.yml
+    with:
+      tag: ${{ needs.appimage.outputs.tag }}
+    secrets: inherit

@@ -1149,3 +1149,5 @@ export const make = Effect.gen(function* () {
 });
 
 export const layer = Layer.effect(AgentAwarenessRelay, make);
+
+export { resolveAgentAwarenessRelayPublishSnapshot, shouldPublishAgentAwarenessEvent }; // fork: android notifications

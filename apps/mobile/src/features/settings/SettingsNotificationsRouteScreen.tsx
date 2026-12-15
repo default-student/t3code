@@ -66,6 +66,8 @@ import { SettingsRow } from "./components/SettingsRow";
 import { SettingsSection } from "./components/SettingsSection";
 import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
 import { SettingsScreen } from "./components/SettingsScreen";
+import { LocalNotificationsSection } from "./LocalNotificationsSection.fork"; // fork: android notifications
+import { supportsLocalNotifications } from "../agent-awareness/localNotificationsNative.fork"; // fork: android notifications
 import { resolveAgentAwarenessPlatformPresentation } from "./SettingsRouteScreen.logic";
 
 const updateLiveActivityPreference = createEnvironmentCommand(connectionAtomRuntime, {
@@ -196,9 +198,12 @@ export function SettingsNotificationsRouteScreen() {
           contentInsetAdjustmentBehavior="automatic"
           contentContainerClassName="px-5 pt-4"
         >
-          <Text className="text-base text-foreground-muted">
-            {gt`Notifications require ${{ product: "T3 Connect" }} in this app build.`}
-          </Text>
+          <LocalNotificationsSection /* fork: android notifications */ />
+          {supportsLocalNotifications() ? null : ( // fork: android notifications
+            <Text className="text-base text-foreground-muted">
+              {gt`Notifications require ${{ product: "T3 Connect" }} in this app build.`}
+            </Text>
+          )}
         </ScrollView>
       </SettingsScreen>
     );
@@ -553,6 +558,7 @@ function ConfiguredSettingsNotificationsRouteScreen() {
           paddingBottom: Math.max(insets.bottom, 18) + 18,
         }}
       >
+        <LocalNotificationsSection /* fork: android notifications */ />
         <SettingsSection title={gt`Agent activity`}>
           <SettingsSwitchRow
             icon="bell.badge"

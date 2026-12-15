@@ -78,5 +78,52 @@
         "other": ["Tried to remove skills ", ["count"], " times"]
       }
     ]
-  ]
+  ],
+  "4ca2baf7556ee2af": "Waiting for input",
+  "3b7de79b65166d73": "Agent finished",
+  "15881a0497fee4dd": "Agent failed",
+  "5e59366ea6bcfdb6": "Background connection",
+  "0bfd91927491e46f": "Watching your agents",
+  "923433741e1c10a2": "Connected",
+  "31425545ee301411": ["Agents working: ", ["count"]],
+  "fffff78b5a817dfb": ["Connecting (", ["connected"], " of ", ["total"], ")"],
+  "6b7768f2bc084594": "No environments to watch",
+  "d7d74ac6a9f96f6a": "Stop",
+  "39c8c3080dffbef6": "Could not set up background notifications for this environment.",
+  "2fef928e3c05c086": "Android notifications",
+  "e79d5026a414a970": [
+    "Keeps a connection to your environments and notifies you without ",
+    ["product"],
+    ". Shows an ongoing notification."
+  ],
+  "e6a2689b262e1622": [
+    "No directly paired environments. Environments reached through ",
+    ["product"],
+    " are skipped."
+  ],
+  "7f60a8f872036520": [
+    "Sign-in expired for ",
+    ["environments"],
+    ". Open the app while connected to renew it."
+  ],
+  "db685ae4da521194": ["Watching ", ["count"], " of ", ["total"], " environments."],
+  "715b920aaadba006": "Could not start background notifications.",
+  "b39c50c3362d2a75": "Enable notifications in system Settings to receive agent alerts.",
+  "588f89dbdc8967cc": "Some environments were skipped",
+  "02a4f2e198696332": [
+    "Could not set up notifications for ",
+    ["environments"],
+    ". Your session there may not be allowed to create pairing codes, or the environment is offline."
+  ],
+  "6cc8b857f366f620": "Allow background use",
+  "5bf2ee083d7a8e56": [
+    "Android pauses network access for apps in battery optimization, so alerts arrive late while the phone rests. Allow ",
+    ["product"],
+    " to run unrestricted."
+  ],
+  "0c45f69abad59a2f": ["Without ", ["product"]],
+  "5bf78ae392151908": "Background Notifications",
+  "f72875e001de7834": "Battery Optimization",
+  "2f661ad40d04c38a": "Unrestricted",
+  "948f8fa6be8f4a15": "Restricted, alerts may be late"
 }

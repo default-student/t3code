@@ -79,6 +79,53 @@
       }
     ]
   ],
+  "4ca2baf7556ee2af": "Wartet auf Eingabe",
+  "3b7de79b65166d73": "Agent fertig",
+  "15881a0497fee4dd": "Agent fehlgeschlagen",
+  "5e59366ea6bcfdb6": "Hintergrundverbindung",
+  "0bfd91927491e46f": "Behält deine Agents im Blick",
+  "923433741e1c10a2": "Verbunden",
+  "31425545ee301411": ["Agents bei der Arbeit: ", ["count"]],
+  "fffff78b5a817dfb": ["Verbinde (", ["connected"], " von ", ["total"], ")"],
+  "6b7768f2bc084594": "Keine Umgebungen zum Beobachten",
+  "d7d74ac6a9f96f6a": "Beenden",
+  "39c8c3080dffbef6": "Hintergrund-Benachrichtigungen ließen sich für diese Umgebung nicht einrichten.",
+  "2fef928e3c05c086": "Android-Benachrichtigungen",
+  "e79d5026a414a970": [
+    "Hält eine Verbindung zu deinen Umgebungen und benachrichtigt dich ohne ",
+    ["product"],
+    ". Zeigt eine dauerhafte Benachrichtigung."
+  ],
+  "e6a2689b262e1622": [
+    "Keine direkt gekoppelten Umgebungen. Umgebungen über ",
+    ["product"],
+    " werden übersprungen."
+  ],
+  "7f60a8f872036520": [
+    "Anmeldung abgelaufen für ",
+    ["environments"],
+    ". Öffne die App bei bestehender Verbindung, um sie zu erneuern."
+  ],
+  "db685ae4da521194": ["Beobachtet ", ["count"], " von ", ["total"], " Umgebungen."],
+  "715b920aaadba006": "Hintergrund-Benachrichtigungen ließen sich nicht starten.",
+  "b39c50c3362d2a75": "Aktiviere Benachrichtigungen in den Systemeinstellungen, um Agent-Meldungen zu erhalten.",
+  "588f89dbdc8967cc": "Einige Umgebungen wurden übersprungen",
+  "02a4f2e198696332": [
+    "Benachrichtigungen ließen sich für ",
+    ["environments"],
+    " nicht einrichten. Deine Sitzung dort darf eventuell keine Pairing-Codes erstellen, oder die Umgebung ist offline."
+  ],
+  "6cc8b857f366f620": "Hintergrundnutzung erlauben",
+  "5bf2ee083d7a8e56": [
+    "Android pausiert den Netzwerkzugriff von Apps mit Akkuoptimierung, daher kommen Meldungen im Ruhezustand verspätet an. Erlaube ",
+    ["product"],
+    ", uneingeschränkt zu laufen."
+  ],
+  "0c45f69abad59a2f": ["Ohne ", ["product"]],
+  "5bf78ae392151908": "Hintergrund-Benachrichtigungen",
+  "f72875e001de7834": "Akkuoptimierung",
+  "2f661ad40d04c38a": "Uneingeschränkt",
+  "948f8fa6be8f4a15": "Eingeschränkt, Meldungen können verspätet ankommen",
   "20bcb51b72f81d18": "Trotzdem laden",
   "ff043b6f11a3c75e": "Diese Datei ist zu groß für die Vorschau.",
   "1cddd78588e82fc5": "Chats",

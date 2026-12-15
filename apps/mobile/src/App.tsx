@@ -40,6 +40,7 @@ import {
   installAgentNotificationNavigation,
   setAgentNotificationPathname,
 } from "./features/agent-awareness/notificationNavigation";
+import { installLocalNotificationsRefresh } from "./features/agent-awareness/localNotifications.fork"; // fork: android notifications
 import {
   installAppShortcuts,
   republishAppShortcuts,
@@ -244,6 +245,7 @@ const appServiceDisposers = [
   installAgentNotificationNavigation(linkToAppPath),
   installAppShortcuts(linkToAppPath),
   installAppUpdateChecks(),
+  installLocalNotificationsRefresh(), // fork: android notifications
   installShowcaseCapture(rootPathnameFromState),
 ];
 disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.hot, () => {
