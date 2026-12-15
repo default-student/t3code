@@ -29,7 +29,7 @@ import {
 const GitHubIcon = getSourceControlPresentationForKind("github").Icon;
 
 /** Keeps a click on a control inside a clickable row from also opening the row. */
-export const stopRowClick = (event: MouseEvent) => event.stopPropagation();
+const stopRowClick = (event: MouseEvent) => event.stopPropagation();
 
 export interface SkillListRow {
   readonly row: SkillRow;

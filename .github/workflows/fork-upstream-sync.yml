@@ -1,6 +1,6 @@
 # Fork only: merges each new upstream stable release into fork/main.
 # Clean merges that pass the checks are pushed and released as an AppImage.
-# Conflicts open an issue; failing checks open a pull request from sync/<tag>.
+# Conflicts open a draft pull request from the upstream tag; failing checks open one from the merge.
 name: Fork upstream sync
 
 on:
@@ -15,7 +15,6 @@ on:
 
 permissions:
   contents: write
-  issues: write
   pull-requests: write
   actions: write
 
@@ -82,27 +81,32 @@ jobs:
           echo "status=$status" >> "$GITHUB_OUTPUT"
           if [[ $status -ne 0 && $status -ne 2 ]]; then exit $status; fi
 
+      # Issues are disabled in this fork. A draft pull request from the upstream tag notifies the
+      # owner and shows the conflicting files on GitHub. The push uses the checkout credentials.
       - name: Report conflicts
         if: steps.check.outputs.new == 'true' && steps.merge.outputs.status == '2'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.tag.outputs.tag }}
         run: |
-          title="Upstream $TAG: Merge-Konflikte"
-          if gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number' | grep -q .; then
-            echo "Issue already open."
+          branch="sync/$TAG"
+          conflicts="$(git rev-parse --git-dir)/sync-conflicts"
+          if gh pr list --head "$branch" --state open --json number --jq '.[0].number' | grep -q .; then
+            echo "Pull request for $branch is already open."
             exit 0
           fi
+          git push --force origin "refs/tags/$TAG^{commit}:refs/heads/$branch"
           {
             echo "Der automatische Merge von \`$TAG\` hat Konflikte in diesen Dateien:"
             echo
-            sed 's/^/- `/; s/$/`/' "$(git rev-parse --git-dir)/sync-conflicts"
+            sed 's/^/- `/; s/$/`/' "$conflicts"
             echo
-            echo "Lokal lösen: \`git fetch upstream --tags && .agents/fork/sync-upstream.sh $TAG\`, dann die Dateien bereinigen, \`git commit\` und pushen. Ablauf: \`.agents/fork/README.md\`."
+            echo "Lokal lösen: \`git fetch upstream --tags && .agents/fork/sync-upstream.sh $TAG\`, dann die Dateien bereinigen, \`git commit\` und auf \`fork/main\` pushen. Dieser PR schließt sich dann von selbst. Ablauf: \`.agents/fork/README.md\`."
             echo
             echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-          } > issue.md
-          gh issue create --title "$title" --body-file issue.md
+          } > pr.md
+          gh pr create --draft --base fork/main --head "$branch" \
+            --title "Upstream $TAG übernehmen (Merge-Konflikte)" --body-file pr.md
 
       - name: Typecheck and tests
         id: verify

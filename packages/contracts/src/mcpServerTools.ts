@@ -1,10 +1,6 @@
 import * as Schema from "effect/Schema";
 
-import { McpServerName } from "./agentTools.ts";
 import { TrimmedNonEmptyString } from "./baseSchemas.ts";
-
-export const isValidMcpServerName: (name: unknown) => name is McpServerName =
-  Schema.is(McpServerName);
 
 /** Matches `McpServerName`'s limit; also admits `t3-code`, which that schema reserves. */
 const MCP_SERVER_NAME_MAX_CHARS = 48;

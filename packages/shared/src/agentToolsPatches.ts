@@ -20,7 +20,7 @@ type ToolsSettings = Pick<
 >;
 
 /** One project's override entry with `key` replaced, dropping what became empty. */
-export function projectOverridePatch(
+function projectOverridePatch(
   settings: Pick<ServerSettings, "projectSettingsOverrides">,
   projectId: ProjectId,
   key: "mcpServers" | "disabledSkills",

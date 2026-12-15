@@ -71,6 +71,9 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
   `.agents/fork/i18n/<app>/<locale>.json` oben auf den Upstream-Katalog und ist idempotent.
   `--check` prüft nur. Neue Fork-Texte: `vp run i18n:generate` in `apps/web`, übersetzen, dann
   `node .agents/fork/regenerate-fork-i18n.mjs save` speichert sie im Fork-Speicher.
+- Ändert Upstream die Berechnung der Schlüssel (v0.1.16: GT v12), passen die gespeicherten
+  Fork-Schlüssel nicht mehr. Dann nach `vp run i18n:generate`
+  `node .agents/fork/rekey-fork-i18n.cjs <web|mobile>` und danach `save`.
 
 ## Automatik auf GitHub
 
@@ -78,7 +81,9 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
   Upstream-Release, führt es `.agents/fork/sync-upstream.sh <tag>` aus:
   - Merge-Commit, generierte Dateien (Lockfile, `routeTree.gen.ts`, i18n-Kataloge) und
     `agentContextBudget.json` werden automatisch aufgelöst.
-  - Andere Konflikte: Issue „Upstream <tag>: Merge-Konflikte“, nichts wird gepusht.
+  - Andere Konflikte: Draft-PR „Upstream <tag> übernehmen (Merge-Konflikte)“ aus dem Branch
+    `sync/<tag>` (zeigt auf den Upstream-Tag). Issues sind im Fork abgeschaltet, deshalb ein PR.
+    Er schließt sich, sobald der gelöste Merge auf `fork/main` liegt.
   - Konfliktfrei, aber Typecheck oder Tests rot: Pull Request aus `sync/<tag>`.
   - Alles grün: Push auf `fork/main` und Start von `fork-release.yml`.
 - `.github/workflows/fork-release.yml` baut die Linux-AppImage als Version `<upstream>-fork.<n>`
@@ -106,6 +111,13 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
    `packages/client-runtime`; im Server `vp test run src/skills src/mcpServers src/mcp
    src/serverSettings.test.ts src/auth src/ws.test.ts src/provider`.
 8. `node scripts/i18n-check.ts`, dann den Merge committen.
+
+Erfahrungen aus v0.1.16:
+
+- Upstream kann ein Fork-Feature selbst bauen (dort: MCP-Server in Settings > Tools). Dann die
+  Upstream-Version nehmen und nur das Fehlende als Fork-Ergänzung behalten, nicht beide pflegen.
+- Bei API-Brüchen in Upstream-Bibliotheken (GT v12, neue Lint-Regeln) zeigt `vp run check`
+  alle Stellen auf einmal. Zuerst die Fork-Dateien migrieren, dann neu prüfen.
 
 Kommt ein neuer Einhängepunkt hinzu: Marker setzen und `EXPECTED` in `check-fork-markers.sh`
 anpassen. Neue Fork-Dateien in `FORK_FILES` eintragen.
