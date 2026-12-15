@@ -111,8 +111,8 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
   und veröffentlicht sie als Release dieses Repos. Der Updater der App liest dieses Repo.
   Parallel dazu baut `fork-android-apk.yml` ein signiertes APK (arm64, Paket `com.t3tools.t3code`,
   ohne Firebase, ohne OTA-Updates), das ein letzter Job an dasselbe Release hängt. Gradle- und
-  ccache-Cache beschleunigen spätere Läufe; im öffentlichen Repo kosten Minuten und Cache nichts. Einzeln startbar mit
-  `gh workflow run fork-android-apk.yml -f tag=<tag>`. Braucht die Secrets
+  ccache-Cache beschleunigen spätere Läufe; im öffentlichen Repo kosten Minuten und Cache nichts.
+  Einzeln startbar mit `gh workflow run fork-android-apk.yml -f tag=<tag>`. Braucht die Secrets
   `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
   `ANDROID_KEY_PASSWORD`; immer derselbe Keystore, sonst lässt sich das APK nicht über das
   vorige installieren.
