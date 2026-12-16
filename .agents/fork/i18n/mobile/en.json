@@ -125,5 +125,8 @@
   "5bf78ae392151908": "Background Notifications",
   "f72875e001de7834": "Battery Optimization",
   "2f661ad40d04c38a": "Unrestricted",
-  "948f8fa6be8f4a15": "Restricted, alerts may be late"
+  "948f8fa6be8f4a15": "Restricted, alerts may be late",
+  "c3b0cbe2d8f3bd88": "Run once if missed",
+  "28802448438c2f76": "Run once if missed",
+  "cb6a9fca98dcf52b": "If T3 Code was off or asleep at that time, run once when it is back instead of waiting for the next time."
 }

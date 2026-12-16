@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 
-FEATURES=("skills" "user folders" "android notifications")
+FEATURES=("skills" "user folders" "android notifications" "scheduled catch-up")
 marker_pattern() { printf '(//|/\\*) fork: %s' "$1"; }
 
 # "<feature>|<upstream file>|<expected count of lines with the marker>"
@@ -59,6 +59,16 @@ EXPECTED=(
   "android notifications|apps/mobile/src/features/agent-awareness/androidNotifications.ts|2"
   "android notifications|apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx|5"
   "android notifications|apps/mobile/src/features/settings/SettingsRouteScreen.tsx|2"
+  "scheduled catch-up|packages/contracts/src/scheduledTask.ts|2"
+  "scheduled catch-up|packages/contracts/src/environment.ts|1"
+  "scheduled catch-up|packages/contracts/src/orchestratorMcp.ts|1"
+  "scheduled catch-up|apps/server/src/environment/ServerEnvironment.ts|1"
+  "scheduled catch-up|apps/server/src/scheduledTasks/Schedule.ts|1"
+  "scheduled catch-up|apps/server/src/scheduledTasks/ScheduledTaskService.ts|2"
+  "scheduled catch-up|apps/web/src/components/settings/scheduledTasksSettings.logic.ts|4"
+  "scheduled catch-up|apps/web/src/components/settings/ScheduledTasksSettings.tsx|3"
+  "scheduled catch-up|apps/mobile/src/features/settings/scheduledTaskDraft.ts|6"
+  "scheduled catch-up|apps/mobile/src/features/settings/SettingsScheduledTasksRouteScreen.tsx|2"
 )
 
 # Files the fork owns outright; upstream does not have them.
@@ -146,6 +156,13 @@ FORK_FILES=(
   apps/mobile/modules/t3-local-notifications/android/src/main/java/expo/modules/t3localnotifications/LocalNotificationStore.kt
   apps/mobile/modules/t3-local-notifications/android/src/main/java/expo/modules/t3localnotifications/T3LocalNotificationsModule.kt
   apps/mobile/modules/t3-local-notifications/android/src/test/java/expo/modules/t3localnotifications/AlertPolicyTest.kt
+  packages/contracts/src/scheduledTask.fork.ts
+  apps/server/src/scheduledTasks/Schedule.fork.ts
+  apps/server/src/scheduledTasks/ScheduledTaskService.fork.test.ts
+  apps/web/src/components/settings/scheduledTaskMissedRun.fork.ts
+  apps/web/src/components/settings/ScheduledTaskMissedRun.fork.tsx
+  apps/mobile/src/features/settings/scheduledTaskMissedRun.fork.ts
+  apps/mobile/src/features/settings/ScheduledTaskMissedRunRow.fork.tsx
 )
 
 status=0

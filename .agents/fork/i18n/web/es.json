@@ -446,5 +446,7 @@
   "28e5279531d08aed": "Iniciado como lo inicia un agente.",
   "78e88355e86b1c5a": "Este servidor no ofrece herramientas.",
   "be481260c73646c4": "No recibe parámetros.",
-  "f2fcad2921e9151e": "Obligatorio"
+  "f2fcad2921e9151e": "Obligatorio",
+  "28802448438c2f76": "Ejecutar una vez si se omitió",
+  "cb6a9fca98dcf52b": "Si T3 Code estaba apagado o en reposo a esa hora, se ejecuta una vez cuando vuelva en lugar de esperar a la próxima."
 }

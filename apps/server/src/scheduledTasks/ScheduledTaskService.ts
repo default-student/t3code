@@ -73,6 +73,7 @@ import {
   isSameSchedule,
   nextScheduledRunAt,
 } from "./Schedule.ts";
+import { keepMissedRun } from "./Schedule.fork.ts"; // fork: scheduled catch-up
 import {
   redactHeaders,
   redactQuery,
@@ -1856,7 +1857,7 @@ export const layer = Layer.effect(
             }
           : input.schedule.type === "once"
             ? { type: "once", runAt: iso(DateTime.makeUnsafe(input.schedule.runAt)) }
-            : input.schedule;
+            : keepMissedRun(input.schedule, existingTask?.schedule); // fork: scheduled catch-up
       let webhook;
       if (input.schedule.type === "webhook") {
         const existing = existingTask === null ? null : yield* findWebhookCredentials(id);

@@ -155,6 +155,7 @@ import {
 import { Input } from "../ui/input";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
 import { Switch } from "../ui/switch";
+import { ScheduledTaskMissedRunSwitch } from "./ScheduledTaskMissedRun.fork"; // fork: scheduled catch-up
 import { Textarea } from "../ui/textarea";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { useSearchableSetting } from "./settingsSearch";
@@ -206,6 +207,7 @@ const EMPTY_DRAFT: DraftState = {
   runAt: "",
   savedRunAt: "",
   weekdays: new Set([1, 2, 3, 4, 5]),
+  runMissedOnce: false, // fork: scheduled catch-up
   projectId: "",
   threadId: "",
   savedThreadId: "",
@@ -2458,6 +2460,16 @@ function ScheduledTaskEditorForm({
                 </span>
               </div>
             )}
+            {/* fork: scheduled catch-up */}
+            {draft.scheduleMode === "fixed" &&
+            environment?.serverConfig?.environment.capabilities.missedRunSchedules === true ? (
+              <ScheduledTaskMissedRunSwitch
+                checked={draft.runMissedOnce}
+                onCheckedChange={(runMissedOnce) =>
+                  setDraft((current) => ({ ...current, runMissedOnce }))
+                }
+              />
+            ) : null}
           </div>
 
           {offersGateScripts && draft.scheduleMode !== "webhook" ? (

@@ -450,6 +450,8 @@
   "78e88355e86b1c5a": "Dieser Server bietet keine Tools an.",
   "be481260c73646c4": "Erwartet keine Parameter.",
   "f2fcad2921e9151e": "Erforderlich",
+  "28802448438c2f76": "Einmal nachholen, falls verpasst",
+  "cb6a9fca98dcf52b": "Wenn T3 Code zu diesem Zeitpunkt aus war oder geschlafen hat, läuft die Aufgabe einmal, sobald es wieder läuft, statt auf den nächsten Termin zu warten.",
   "58340a699c9ec941": "Nebenchat",
   "80b5e637e4e2b99b": "Kommentare müssen an einer Zeile innerhalb des Diffs verankert sein.",
   "ee478f4526b4ca8f": "Thread",

@@ -444,5 +444,7 @@
   "28e5279531d08aed": "Startad på samma sätt som en agent startar den.",
   "78e88355e86b1c5a": "Den här servern erbjuder inga verktyg.",
   "be481260c73646c4": "Tar inga parametrar.",
-  "f2fcad2921e9151e": "Obligatorisk"
+  "f2fcad2921e9151e": "Obligatorisk",
+  "28802448438c2f76": "Kör en gång om missad",
+  "cb6a9fca98dcf52b": "Om T3 Code var avstängt eller i viloläge vid den tiden körs uppgiften en gång när det är tillbaka i stället för att vänta till nästa gång."
 }

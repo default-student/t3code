@@ -454,6 +454,8 @@
   "78e88355e86b1c5a": "Este servidor não oferece ferramentas.",
   "be481260c73646c4": "Não recebe parâmetros.",
   "f2fcad2921e9151e": "Obrigatório",
+  "28802448438c2f76": "Executar uma vez se perdido",
+  "cb6a9fca98dcf52b": "Se o T3 Code estava desligado ou em suspensão nesse horário, executa uma vez quando voltar em vez de esperar o próximo horário.",
   "58340a699c9ec941": "Chat paralelo",
   "80b5e637e4e2b99b": "Os comentários devem estar vinculados a uma linha dentro do diff.",
   "ee478f4526b4ca8f": "Thread",

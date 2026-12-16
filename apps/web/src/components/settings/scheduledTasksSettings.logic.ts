@@ -40,6 +40,11 @@ import {
 } from "../../timestampFormat";
 
 import type { ResolvedSettingsScope } from "./settingsScope";
+import {
+  missedRunDraft,
+  missedRunFromDraft,
+  type MissedRunDraft,
+} from "./scheduledTaskMissedRun.fork"; // fork: scheduled catch-up
 
 /** Abbreviated weekday name, 0 = Sunday. */
 export function weekdayShortLabel(day: number, locale: string = getActiveLocale()): string {
@@ -126,7 +131,8 @@ export function validateScheduledTasksSearch(raw: Record<string, unknown>): {
 export type ScheduleMode = "fixed" | "once" | "interval" | "webhook";
 export type WorkspaceMode = "root" | "worktree" | "existing_worktree";
 
-export interface DraftState {
+export interface DraftState extends MissedRunDraft {
+  // fork: scheduled catch-up
   readonly editingId: string | null;
   readonly title: string;
   readonly prompt: string;
@@ -316,6 +322,7 @@ export function scheduleFromDraft(draft: DraftState): ScheduledTaskUpsertSchedul
     type: "fixed_time",
     timeOfDay: draft.timeOfDay,
     ...(selectedEveryDay ? {} : { weekdays: [...draft.weekdays].toSorted() }),
+    ...missedRunFromDraft(draft), // fork: scheduled catch-up
   };
 }
 
@@ -348,6 +355,7 @@ export function taskToDraft(task: ScheduledTask): DraftState {
     runAt: schedule.type === "once" ? toDateTimeLocalValue(new Date(schedule.runAt)) : "",
     savedRunAt: schedule.type === "once" ? schedule.runAt : "",
     weekdays,
+    ...missedRunDraft(schedule), // fork: scheduled catch-up
     projectId: task.projectId,
     threadId: task.threadId ?? "",
     savedThreadId: task.threadId ?? "",

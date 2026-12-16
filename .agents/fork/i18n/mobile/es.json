@@ -125,5 +125,8 @@
   "5bf78ae392151908": "Notificaciones en segundo plano",
   "f72875e001de7834": "Optimización de batería",
   "2f661ad40d04c38a": "Sin restricciones",
-  "948f8fa6be8f4a15": "Restringido, los avisos pueden llegar tarde"
+  "948f8fa6be8f4a15": "Restringido, los avisos pueden llegar tarde",
+  "c3b0cbe2d8f3bd88": "Ejecutar una vez si se omitió",
+  "28802448438c2f76": "Ejecutar una vez si se omitió",
+  "cb6a9fca98dcf52b": "Si T3 Code estaba apagado o en reposo a esa hora, se ejecuta una vez cuando vuelva en lugar de esperar a la próxima."
 }

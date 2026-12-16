@@ -447,6 +447,8 @@
   "78e88355e86b1c5a": "Este servidor no ofrece herramientas.",
   "be481260c73646c4": "No recibe parámetros.",
   "f2fcad2921e9151e": "Obligatorio",
+  "28802448438c2f76": "Ejecutar una vez si se omitió",
+  "cb6a9fca98dcf52b": "Si T3 Code estaba apagado o en reposo a esa hora, se ejecuta una vez cuando vuelva en lugar de esperar a la próxima.",
   "58340a699c9ec941": "Chat lateral",
   "80b5e637e4e2b99b": "Los comentarios deben estar vinculados a una línea dentro del diff.",
   "ee478f4526b4ca8f": "Hilo",

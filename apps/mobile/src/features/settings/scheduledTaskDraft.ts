@@ -28,6 +28,11 @@ import {
   resolveDefaultableModelSelection,
   resolveNewTaskModelSelection,
 } from "../../lib/modelOptions";
+import {
+  missedRunDraft,
+  missedRunFromDraft,
+  type MissedRunDraft,
+} from "./scheduledTaskMissedRun.fork"; // fork: scheduled catch-up
 
 export function scheduledTaskDefaultModel(
   config: ServerConfig | null,
@@ -52,7 +57,8 @@ export function scheduledTaskDefaultModel(
   });
 }
 
-export type ScheduleDraft = {
+export type ScheduleDraft = MissedRunDraft & {
+  // fork: scheduled catch-up
   readonly mode: "fixed_time" | "once" | "interval" | "webhook";
   readonly timeOfDay: string;
   /** ISO time for a one-time run. Empty until the user picks the "Once" mode. */
@@ -74,6 +80,7 @@ export const DEFAULT_SCHEDULE: ScheduleDraft = {
   timeOfDay: "09:00",
   runAt: "",
   weekdays: [1, 2, 3, 4, 5],
+  runMissedOnce: false, // fork: scheduled catch-up
   intervalMinutes: "15",
   signature: null,
   maxDeliveryAgeMinutes: "",
@@ -93,6 +100,7 @@ export function scheduleDraftForTask(task: Pick<ScheduledTask, "schedule">): Sch
         weekdays: task.schedule.weekdays?.length
           ? [...new Set(task.schedule.weekdays)].sort((a, b) => a - b)
           : [0, 1, 2, 3, 4, 5, 6],
+        ...missedRunDraft(task.schedule), // fork: scheduled catch-up
       };
     case "once":
       return { ...DEFAULT_SCHEDULE, mode: "once", runAt: task.schedule.runAt };
@@ -194,6 +202,7 @@ export function scheduleFromDraft(draft: ScheduleDraft): ScheduledTaskUpsertSche
     type: "fixed_time",
     timeOfDay: draft.timeOfDay,
     ...(weekdays.length === 7 ? {} : { weekdays }),
+    ...missedRunFromDraft(draft), // fork: scheduled catch-up
   };
 }
 
@@ -232,6 +241,7 @@ function draftSignature(draft: ScheduledTaskDraft): string {
     draft.schedule.timeOfDay,
     draft.schedule.runAt,
     [...draft.schedule.weekdays].sort((a, b) => a - b),
+    draft.schedule.runMissedOnce, // fork: scheduled catch-up
     draft.schedule.intervalMinutes,
     draft.schedule.maxDeliveryAgeMinutes,
     draft.schedule.replayKey,

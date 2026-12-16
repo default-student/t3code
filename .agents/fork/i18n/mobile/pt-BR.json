@@ -125,5 +125,8 @@
   "5bf78ae392151908": "Notificações em segundo plano",
   "f72875e001de7834": "Otimização de bateria",
   "2f661ad40d04c38a": "Sem restrições",
-  "948f8fa6be8f4a15": "Restrito, os alertas podem atrasar"
+  "948f8fa6be8f4a15": "Restrito, os alertas podem atrasar",
+  "c3b0cbe2d8f3bd88": "Executar uma vez se perdido",
+  "28802448438c2f76": "Executar uma vez se perdido",
+  "cb6a9fca98dcf52b": "Se o T3 Code estava desligado ou em suspensão nesse horário, executa uma vez quando voltar em vez de esperar o próximo horário."
 }

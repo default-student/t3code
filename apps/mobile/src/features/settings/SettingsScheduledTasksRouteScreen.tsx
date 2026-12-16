@@ -54,6 +54,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "../../components/ui/Button";
 import { AppText as Text } from "../../components/ui/AppText";
+import { ScheduledTaskMissedRunRow } from "./ScheduledTaskMissedRunRow.fork"; // fork: scheduled catch-up
 import { SymbolView } from "../../components/ui/AppSymbol";
 import {
   EnvironmentMachineSymbol,
@@ -1279,6 +1280,18 @@ function TaskForm({
                   });
                 }}
               />
+              {/* fork: scheduled catch-up */}
+              {config?.environment.capabilities.missedRunSchedules === true ? (
+                <ScheduledTaskMissedRunRow
+                  value={draft.schedule.runMissedOnce}
+                  onValueChange={(runMissedOnce) =>
+                    setDraft((current) => ({
+                      ...current,
+                      schedule: { ...current.schedule, runMissedOnce },
+                    }))
+                  }
+                />
+              ) : null}
             </>
           ) : draft.schedule.mode === "webhook" && webhookDenial !== undefined && draft.enabled ? (
             <Text className="border-t border-border-subtle px-4 py-3 text-sm text-foreground-muted">

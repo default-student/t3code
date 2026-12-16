@@ -448,5 +448,7 @@
   "28e5279531d08aed": "Uruchomiony tak, jak uruchamia go agent.",
   "78e88355e86b1c5a": "Ten serwer nie oferuje narzędzi.",
   "be481260c73646c4": "Nie przyjmuje parametrów.",
-  "f2fcad2921e9151e": "Wymagany"
+  "f2fcad2921e9151e": "Wymagany",
+  "28802448438c2f76": "Uruchom raz, jeśli pominięto",
+  "cb6a9fca98dcf52b": "Jeśli T3 Code był wtedy wyłączony lub uśpiony, uruchom zadanie raz po jego powrocie zamiast czekać na następny termin."
 }

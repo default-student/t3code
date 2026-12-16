@@ -458,6 +458,8 @@
   "78e88355e86b1c5a": "Ce serveur ne propose aucun outil.",
   "be481260c73646c4": "Ne prend aucun paramètre.",
   "f2fcad2921e9151e": "Obligatoire",
+  "28802448438c2f76": "Exécuter une fois si manqué",
+  "cb6a9fca98dcf52b": "Si T3 Code était éteint ou en veille à ce moment-là, la tâche s’exécute une fois à son retour au lieu d’attendre la prochaine fois.",
   "58340a699c9ec941": "Discussion annexe",
   "80b5e637e4e2b99b": "Les commentaires doivent être rattachés à une ligne du diff.",
   "ee478f4526b4ca8f": "Fil",

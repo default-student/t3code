@@ -1,6 +1,6 @@
-# Fork: Skills, Benutzerordner und Android-Benachrichtigungen
+# Fork: Skills, Benutzerordner, Android-Benachrichtigungen und verpasste Läufe
 
-Dieser Fork von `pingdotgg/t3code` ergänzt drei Funktionen:
+Dieser Fork von `pingdotgg/t3code` ergänzt vier Funktionen:
 
 - **Skills** (`fork: skills`): eigene Seite Einstellungen > Skills listet Skills, installiert,
   aktualisiert und entfernt sie (`skills`-CLI), bietet T3-MCP-Tools `t3_skills_*` und erlaubt pro
@@ -23,11 +23,22 @@ Dieser Fork von `pingdotgg/t3code` ergänzt drei Funktionen:
   oder „Beenden“ in der dauerhaften Benachrichtigung stoppt den Dienst, Ausschalten widerruft
   die Sitzungen. Der Firebase-Weg von Upstream bleibt unverändert und wird nur nicht genutzt,
   der Fork-APK hat keine `google-services.json`.
+- **Verpasste Läufe nachholen** (`fork: scheduled catch-up`): Schalter „Run once if missed“ bei
+  Scheduled Tasks mit fester Uhrzeit (Web und `apps/mobile`, nicht `apps/mobile-nitro`). Feld
+  `missedRun: "skip" | "run_once"` im `fixed_time`-Schedule, auch über das MCP-Tool
+  `schedule_task`. Mit `run_once` läuft ein Slot, den der Server verpasst hat (Laptop schlief,
+  Server aus), einmal nach dem Start oder Aufwachen statt nach 10 Minuten verworfen zu werden;
+  mehrere verpasste Slots ergeben einen Lauf. Weglassen beim Speichern behält den gespeicherten
+  Wert. `once` und `interval` holen ohnehin nach. Gespeichert in `schedule_json`, also ohne
+  Migration: eine Fork-Migration würde mit der nächsten nummerierten Upstream-Migration
+  kollidieren. Spiegelt den offenen Upstream-PR pingdotgg/t3code#25930 (gleiche Feldnamen,
+  Capability `missedRunSchedules` und Texte). Wird er übernommen, die Fork-Version entfernen und
+  die Upstream-Seite nehmen; gespeicherte Tasks und Übersetzungen passen dann weiter.
 
 ## Aufbau
 
 Fork-Code liegt in eigenen Dateien. Upstream-Dateien enthalten nur kurze Einhängepunkte, jeweils mit
-`// fork: skills` oder `// fork: user folders` (in JSX `{/* fork: ... */}`) markiert. Sie sitzen an
+`// fork: <feature>` (etwa `// fork: skills`, in JSX `{/* fork: ... */}`) markiert. Sie sitzen an
 stabilen Stellen: eine Importzeile, ein Spread in einer Liste oder einem Objekt, ein Feld.
 
 Eigene Dateien: alle `*.fork.ts(x)` und `*.fork.test.ts` sowie die in `check-fork-markers.sh`
@@ -75,11 +86,15 @@ unter `FORK_FILES` gelisteten Dateien (Skills-Dienste, Settings-Seiten, Sidebar-
 | `apps/mobile/src/features/agent-awareness/androidNotifications.ts`                                                                                    | sichtbarer Thread an den nativen Dienst                                                               |
 | `apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx`                                                                              | `LocalNotificationsSection.fork.tsx` in beiden Varianten, T3-Connect-Hinweis aus                      |
 | `apps/mobile/src/features/settings/SettingsRouteScreen.tsx`                                                                                           | Eintrag „Notifications“ auch in Builds ohne T3 Connect                                                |
+| `packages/contracts/src/scheduledTask.ts`, `environment.ts`, `orchestratorMcp.ts`                                                                     | Feld `missedRun` aus `scheduledTask.fork.ts`, Capability, Trigger-Beschreibung                        |
+| `apps/server/src/scheduledTasks/Schedule.ts`, `ScheduledTaskService.ts`, `environment/ServerEnvironment.ts`                                           | `run_once` gilt nie als verpasst, `keepMissedRun` aus `Schedule.fork.ts`, Capability                  |
+| `apps/web/src/components/settings/scheduledTasksSettings.logic.ts`, `ScheduledTasksSettings.tsx`                                                      | Draft-Felder aus `scheduledTaskMissedRun.fork.ts`, Schalter `ScheduledTaskMissedRun.fork.tsx`         |
+| `apps/mobile/src/features/settings/scheduledTaskDraft.ts`, `SettingsScheduledTasksRouteScreen.tsx`                                                    | Draft-Felder aus `scheduledTaskMissedRun.fork.ts`, Zeile `ScheduledTaskMissedRunRow.fork.tsx`         |
 
 Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelcontextprotocol/sdk`,
 `skills`), `pnpm-workspace.yaml` (Katalog), `packages/{shared,provider-core}/package.json`
 (Exporte), `apps/server/src/provider/agentContextBudget.json` (Budget),
-`docs/user/{README,tools,thread-sidebar}.md`, die i18n-Kataloge und die generierten Dateien.
+`docs/user/{README,tools,thread-sidebar,project-settings}.md`, die i18n-Kataloge und die generierten Dateien.
 
 ## Generierte Dateien
 

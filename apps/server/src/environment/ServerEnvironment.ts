@@ -290,6 +290,7 @@ export const make = Effect.gen(function* () {
       ignoredFileSearch: true,
       triage: true,
       oneTimeSchedules: true,
+      missedRunSchedules: true, // fork: scheduled catch-up
       freshContext: true,
       scheduledTaskThreadModes: true,
       scheduledTaskGateScripts: true,
