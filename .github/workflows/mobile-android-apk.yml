@@ -5,7 +5,7 @@ name: Mobile Android APK
 on:
   schedule:
     # Avoid minute zero, when GitHub scheduled jobs are busiest.
-    - cron: "23 * * * *"
+    - cron: "23 3 * * *"
   workflow_dispatch:
 
 permissions:

@@ -113,8 +113,8 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
 
 ## Automatik auf GitHub
 
-- `.github/workflows/fork-upstream-sync.yml` läuft stündlich. Gibt es ein neues stabiles
-  Upstream-Release, führt es `.agents/fork/sync-upstream.sh <tag>` aus:
+- `.github/workflows/fork-upstream-sync.yml` läuft täglich um 02:17 UTC. Gibt es ein neues
+  stabiles Upstream-Release, führt es `.agents/fork/sync-upstream.sh <tag>` aus:
   - Merge-Commit, generierte Dateien (Lockfile, `routeTree.gen.ts`, i18n-Kataloge) und
     `agentContextBudget.json` werden automatisch aufgelöst.
   - Andere Konflikte: Draft-PR „Upstream <tag> übernehmen (Merge-Konflikte)“ aus dem Branch
@@ -136,6 +136,11 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
   ändern.
 - Die Upstream-Workflows sind im Fork deaktiviert (`gh workflow disable`), nur die
   `fork-*`-Workflows laufen.
+- Zeitpläne laufen im Fork höchstens einmal täglich. Abweichend von Upstream ist nur die
+  `cron`-Zeile in `mobile-android-apk.yml` (`23 3 * * *`, Upstream stündlich) und `release.yml`
+  (`37 4 * * *`, Upstream alle 30 Minuten) geändert, ohne Marker. Bei einem Konflikt dort die
+  Upstream-Version nehmen und nur die tägliche `cron`-Zeile wieder einsetzen. Beide Workflows
+  sind zusätzlich deaktiviert und laufen per `if` nur in `pingdotgg/t3code`.
 
 ## Upstream übernehmen
 
