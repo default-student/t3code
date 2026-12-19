@@ -113,15 +113,30 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
 
 ## Automatik auf GitHub
 
-- `.github/workflows/fork-upstream-sync.yml` läuft täglich um 02:17 UTC. Gibt es ein neues
-  stabiles Upstream-Release, führt es `.agents/fork/sync-upstream.sh <tag>` aus:
+- Im Fork gibt es nur noch drei Workflows: `fork-upstream-sync.yml`, `fork-release.yml` und
+  `fork-android-apk.yml`. Alle Upstream-Workflows sind gelöscht. Der Fork besitzt
+  `.github/workflows/`: `sync-upstream.sh` setzt den Ordner bei jedem Merge auf den Stand vor dem
+  Merge zurück (neue oder geänderte Upstream-Workflows fallen weg, Konflikte dort lösen sich so
+  von selbst). Die Upstream-Tests `scripts/notify-discord-release.test.ts` und
+  `scripts/build-desktop-artifact.test.ts` lesen gelöschte Workflows und schlagen im Fork fehl;
+  der Sync führt sie nicht aus.
+- `.github/workflows/fork-upstream-sync.yml` läuft alle zwei Tage um 06:29 UTC (ungerade Tage,
+  gestaffelt mit den anderen Forks). Vor Checkout und Setup prüft es per API, ob `fork/main` das
+  neueste stabile Upstream-Release schon enthält. Gibt es ein neues, führt es
+  `.agents/fork/sync-upstream.sh <tag>` aus:
   - Merge-Commit, generierte Dateien (Lockfile, `routeTree.gen.ts`, i18n-Kataloge) und
     `agentContextBudget.json` werden automatisch aufgelöst.
   - Andere Konflikte: Draft-PR „Upstream <tag> übernehmen (Merge-Konflikte)“ aus dem Branch
-    `sync/<tag>` (zeigt auf den Upstream-Tag). Issues sind im Fork abgeschaltet, deshalb ein PR.
-    Er schließt sich, sobald der gelöste Merge auf `fork/main` liegt.
-  - Konfliktfrei, aber Typecheck oder Tests rot: Pull Request aus `sync/<tag>`.
+    `sync/<tag>` (zeigt auf den Upstream-Tag), der Lauf schlägt einmal mit `::error::` fehl.
+    Issues sind im Fork abgeschaltet, deshalb ein PR. Er schließt sich, sobald der gelöste Merge
+    auf `fork/main` liegt. Nicht über GitHub mergen.
+  - Konfliktfrei, aber Typecheck oder Tests rot: Pull Request aus `sync/<tag>`, Lauf schlägt fehl.
   - Alles grün: Push auf `fork/main` und Start von `fork-release.yml`.
+  - Existiert `sync/<tag>` schon, gilt der Tag als bekannt: spätere Läufe überspringen ihn mit
+    `::warning::` und enden erfolgreich. Zum erneuten Versuch den Branch löschen.
+  - Ohne neues Upstream-Release startet ein geplanter Lauf `fork-release.yml` nur, wenn
+    `fork/main` seit dem Commit des letzten Releases Code-Änderungen hat. Änderungen nur unter
+    `.github/`, `docs/` oder an `*.md` lösen keinen Build aus.
 - `.github/workflows/fork-release.yml` baut die Linux-AppImage als Version `<upstream>-fork.<n>`
   und veröffentlicht sie als Release dieses Repos. Der Updater der App liest dieses Repo.
   Parallel dazu baut `fork-android-apk.yml` ein signiertes APK (arm64, Paket `com.t3tools.t3code`,
@@ -133,14 +148,7 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
   vorige installieren.
 - Das Secret `FORK_SYNC_TOKEN` (Fine-grained Token, nur dieses Repo, Contents und Workflows
   schreiben) ist nötig, weil `GITHUB_TOKEN` keine Upstream-Commits pushen darf, die Workflows
-  ändern.
-- Die Upstream-Workflows sind im Fork deaktiviert (`gh workflow disable`), nur die
-  `fork-*`-Workflows laufen.
-- Zeitpläne laufen im Fork höchstens einmal täglich. Abweichend von Upstream ist nur die
-  `cron`-Zeile in `mobile-android-apk.yml` (`23 3 * * *`, Upstream stündlich) und `release.yml`
-  (`37 4 * * *`, Upstream alle 30 Minuten) geändert, ohne Marker. Bei einem Konflikt dort die
-  Upstream-Version nehmen und nur die tägliche `cron`-Zeile wieder einsetzen. Beide Workflows
-  sind zusätzlich deaktiviert und laufen per `if` nur in `pingdotgg/t3code`.
+  ändern. Der Merge-Commit selbst ändert keine Workflows, die Upstream-Historie aber schon.
 
 ## Upstream übernehmen
 
@@ -148,6 +156,8 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
 2. Upstream-Tag per Merge-Commit übernehmen, nie squashen oder rebasen:
    `git merge --no-ff <tag>`. So bleibt die Merge-Basis für spätere Merges erhalten.
 3. Konflikte lösen:
+   - `.github/workflows/` immer auf den Fork-Stand: `git rm -r -q -f .github/workflows &&
+     git checkout HEAD -- .github/workflows` (macht `sync-upstream.sh` selbst).
    - Generierte Dateien und Kataloge wie oben: Upstream-Version nehmen und neu erzeugen.
    - In Upstream-Dateien die Upstream-Seite übernehmen und die markierten Fork-Zeilen wieder
      einsetzen.

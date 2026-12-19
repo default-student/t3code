@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Merges an upstream tag into the current branch with a merge commit.
+# .github/workflows always keeps the fork's state (upstream workflows never come back).
 # Conflicts in generated files are resolved by regenerating them; any other
 # conflict stops the script with exit code 2 and lists the files.
 # Usage: .agents/fork/sync-upstream.sh <upstream-tag>
@@ -21,6 +22,14 @@ git merge --no-ff --no-commit "$tag" || true
 if ! git rev-parse -q --verify MERGE_HEAD >/dev/null; then
   echo "Merge did not start." >&2
   exit 1
+fi
+
+# The fork owns .github/workflows: keep exactly the pre-merge state. This drops upstream's new or
+# changed workflows and settles conflicts there (modify/delete included) before counting conflicts.
+workflows=.github/workflows
+git rm -r -q -f --ignore-unmatch -- "$workflows" >/dev/null
+if [[ -n "$(git ls-tree HEAD -- "$workflows")" ]]; then
+  git checkout HEAD -- "$workflows"
 fi
 
 # Generated files: take upstream's version, regenerate below.

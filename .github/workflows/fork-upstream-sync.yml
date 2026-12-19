@@ -1,11 +1,15 @@
 # Fork only: merges each new upstream stable release into fork/main.
-# Clean merges that pass the checks are pushed and released as an AppImage.
+# Clean merges that pass the checks are pushed and released as an AppImage and APK.
 # Conflicts open a draft pull request from the upstream tag; failing checks open one from the merge.
+# The branch sync/<tag> marks a known problem: later runs skip that tag until the branch is gone.
+# Scheduled runs without a new upstream tag only start a release when fork/main has code changes
+# since the last release; workflow and docs commits never trigger a build.
 name: Fork upstream sync
 
 on:
   schedule:
-    - cron: "17 2 * * *"
+    # Every two days, staggered with the other forks, not on the full hour.
+    - cron: "29 6 1-31/2 * *"
   workflow_dispatch:
     inputs:
       tag:
@@ -28,11 +32,14 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
-      - name: Resolve upstream tag
-        id: tag
+      # API only, before the expensive checkout and setup.
+      - name: Check upstream and fork state
+        id: pre
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
           INPUT_TAG: ${{ inputs.tag }}
+          EVENT: ${{ github.event_name }}
         run: |
           tag="$INPUT_TAG"
           if [[ -z "$tag" ]]; then
@@ -40,9 +47,50 @@ jobs:
           fi
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-      # A personal token with the workflow permission is needed to push upstream commits that
-      # touch .github/workflows. Without it the push falls back to GITHUB_TOKEN.
+          # ahead or identical: fork/main already contains the tag. Anything else, errors included,
+          # goes on to the git check after checkout.
+          status="$(gh api "repos/pingdotgg/t3code/compare/$tag...${GH_REPO%%/*}:fork/main?per_page=1" --jq .status 2>/dev/null || echo unknown)"
+          if [[ "$status" != ahead && "$status" != identical ]]; then
+            if gh api "repos/$GH_REPO/git/ref/heads/sync/$tag" --silent 2>/dev/null; then
+              echo "::warning::Upstream $tag is already known to need a person (branch sync/$tag and its pull request). Skipping the merge. Resolve it locally as described in .agents/fork/README.md, or delete the branch to retry."
+              echo "action=none" >> "$GITHUB_OUTPUT"
+            else
+              echo "action=merge" >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+
+          echo "fork/main already contains $tag."
+          action=none
+          if [[ "$EVENT" == schedule ]]; then
+            release="$(gh release view --json tagName --jq .tagName 2>/dev/null || true)"
+            if [[ -n "$release" ]]; then
+              release_sha="$(gh api "repos/$GH_REPO/commits/$release" --jq .sha)"
+              changed="$(gh api "repos/$GH_REPO/compare/$release_sha...fork/main" --jq '.files[].filename' \
+                | grep -vE '^(\.github/|docs/)|\.md$' || true)"
+              if [[ -n "$changed" ]]; then
+                echo "Code changes since $release ($release_sha):"
+                echo "$changed"
+                action=release
+              else
+                echo "No code changes since $release; nothing to build."
+              fi
+            fi
+          fi
+          echo "action=$action" >> "$GITHUB_OUTPUT"
+
+      - name: Release fork changes
+        if: steps.pre.outputs.action == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.pre.outputs.tag }}
+        run: gh workflow run fork-release.yml --ref fork/main -f upstream_tag="$TAG"
+
+      # The merge keeps the fork's .github/workflows, but upstream commits in the pushed history may
+      # still touch workflows. A personal token with the workflow permission is needed to push them.
+      # Without it the push falls back to GITHUB_TOKEN.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        if: steps.pre.outputs.action == 'merge'
         with:
           ref: fork/main
           fetch-depth: 0
@@ -50,8 +98,9 @@ jobs:
 
       - name: Check whether the tag is new
         id: check
+        if: steps.pre.outputs.action == 'merge'
         env:
-          TAG: ${{ steps.tag.outputs.tag }}
+          TAG: ${{ steps.pre.outputs.tag }}
         run: |
           git remote add upstream https://github.com/pingdotgg/t3code.git
           git fetch --no-tags upstream "refs/tags/$TAG:refs/tags/$TAG"
@@ -70,7 +119,7 @@ jobs:
         id: merge
         if: steps.check.outputs.new == 'true'
         env:
-          TAG: ${{ steps.tag.outputs.tag }}
+          TAG: ${{ steps.pre.outputs.tag }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -83,16 +132,17 @@ jobs:
 
       # Issues are disabled in this fork. A draft pull request from the upstream tag notifies the
       # owner and shows the conflicting files on GitHub. The push uses the checkout credentials.
+      # Its branch sync/<tag> marks the tag as known, so later runs skip it and succeed.
       - name: Report conflicts
         if: steps.check.outputs.new == 'true' && steps.merge.outputs.status == '2'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.tag.outputs.tag }}
+          TAG: ${{ steps.pre.outputs.tag }}
         run: |
           branch="sync/$TAG"
           conflicts="$(git rev-parse --git-dir)/sync-conflicts"
           if gh pr list --head "$branch" --state open --json number --jq '.[0].number' | grep -q .; then
-            echo "Pull request for $branch is already open."
+            echo "::warning::Pull request for $branch is already open."
             exit 0
           fi
           git push --force origin "refs/tags/$TAG^{commit}:refs/heads/$branch"
@@ -101,12 +151,14 @@ jobs:
             echo
             sed 's/^/- `/; s/$/`/' "$conflicts"
             echo
-            echo "Lokal lösen: \`git fetch upstream --tags && .agents/fork/sync-upstream.sh $TAG\`, dann die Dateien bereinigen, \`git commit\` und auf \`fork/main\` pushen. Dieser PR schließt sich dann von selbst. Ablauf: \`.agents/fork/README.md\`."
+            echo "Lokal lösen: \`git fetch upstream --tags && .agents/fork/sync-upstream.sh $TAG\`, dann die Dateien bereinigen, \`git commit\` und auf \`fork/main\` pushen. Dieser PR schließt sich dann von selbst. Nicht über GitHub mergen, sonst kommen die Upstream-Workflows zurück. Ablauf: \`.agents/fork/README.md\`."
             echo
             echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > pr.md
           gh pr create --draft --base fork/main --head "$branch" \
             --title "Upstream $TAG übernehmen (Merge-Konflikte)" --body-file pr.md
+          echo "::error::Merging upstream $TAG has conflicts: $(paste -sd ' ' "$conflicts"). Resolve locally: git fetch upstream --tags && .agents/fork/sync-upstream.sh $TAG, fix the files, git commit, push to fork/main. Later runs skip $TAG while the branch $branch exists."
+          exit 1
 
       - name: Typecheck and tests
         id: verify
@@ -124,7 +176,7 @@ jobs:
         if: steps.check.outputs.new == 'true' && steps.merge.outputs.status == '0' && steps.verify.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.tag.outputs.tag }}
+          TAG: ${{ steps.pre.outputs.tag }}
         run: |
           git push origin HEAD:fork/main
           gh workflow run fork-release.yml --ref fork/main -f upstream_tag="$TAG"
@@ -133,7 +185,7 @@ jobs:
         if: steps.check.outputs.new == 'true' && steps.merge.outputs.status == '0' && steps.verify.outcome != 'success'
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.tag.outputs.tag }}
+          TAG: ${{ steps.pre.outputs.tag }}
         run: |
           branch="sync/$TAG"
           git push --force origin "HEAD:refs/heads/$branch"
