@@ -2,8 +2,8 @@
 # Clean merges that pass the checks are pushed and released as an AppImage and APK.
 # Conflicts open a draft pull request from the upstream tag; failing checks open one from the merge.
 # The branch sync/<tag> marks a known problem: later runs skip that tag until the branch is gone.
-# Scheduled runs without a new upstream tag only start a release when fork/main has code changes
-# since the last release; workflow and docs commits never trigger a build.
+# Without a new upstream tag nothing is built; own changes are released by starting
+# fork-release.yml by hand.
 name: Fork upstream sync
 
 on:
@@ -39,7 +39,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           INPUT_TAG: ${{ inputs.tag }}
-          EVENT: ${{ github.event_name }}
         run: |
           tag="$INPUT_TAG"
           if [[ -z "$tag" ]]; then
@@ -60,31 +59,8 @@ jobs:
             exit 0
           fi
 
-          echo "fork/main already contains $tag."
-          action=none
-          if [[ "$EVENT" == schedule ]]; then
-            release="$(gh release view --json tagName --jq .tagName 2>/dev/null || true)"
-            if [[ -n "$release" ]]; then
-              release_sha="$(gh api "repos/$GH_REPO/commits/$release" --jq .sha)"
-              changed="$(gh api "repos/$GH_REPO/compare/$release_sha...fork/main" --jq '.files[].filename' \
-                | grep -vE '^(\.github/|docs/)|\.md$' || true)"
-              if [[ -n "$changed" ]]; then
-                echo "Code changes since $release ($release_sha):"
-                echo "$changed"
-                action=release
-              else
-                echo "No code changes since $release; nothing to build."
-              fi
-            fi
-          fi
-          echo "action=$action" >> "$GITHUB_OUTPUT"
-
-      - name: Release fork changes
-        if: steps.pre.outputs.action == 'release'
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.pre.outputs.tag }}
-        run: gh workflow run fork-release.yml --ref fork/main -f upstream_tag="$TAG"
+          echo "fork/main already contains $tag; nothing to merge or build."
+          echo "action=none" >> "$GITHUB_OUTPUT"
 
       # The merge keeps the fork's .github/workflows, but upstream commits in the pushed history may
       # still touch workflows. A personal token with the workflow permission is needed to push them.

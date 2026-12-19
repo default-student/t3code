@@ -134,9 +134,9 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
   - Alles grün: Push auf `fork/main` und Start von `fork-release.yml`.
   - Existiert `sync/<tag>` schon, gilt der Tag als bekannt: spätere Läufe überspringen ihn mit
     `::warning::` und enden erfolgreich. Zum erneuten Versuch den Branch löschen.
-  - Ohne neues Upstream-Release startet ein geplanter Lauf `fork-release.yml` nur, wenn
-    `fork/main` seit dem Commit des letzten Releases Code-Änderungen hat. Änderungen nur unter
-    `.github/`, `docs/` oder an `*.md` lösen keinen Build aus.
+  - Ohne neues Upstream-Release baut ein geplanter Lauf nichts und endet erfolgreich. Eigene
+    Änderungen und fehlgeschlagene Builds per Hand mit `fork-release.yml` (`workflow_dispatch`)
+    bauen.
 - `.github/workflows/fork-release.yml` baut die Linux-AppImage als Version `<upstream>-fork.<n>`
   und veröffentlicht sie als Release dieses Repos. Der Updater der App liest dieses Repo.
   Parallel dazu baut `fork-android-apk.yml` ein signiertes APK (arm64, Paket `com.t3tools.t3code`,
