@@ -448,5 +448,7 @@
   "be481260c73646c4": "No recibe parámetros.",
   "f2fcad2921e9151e": "Obligatorio",
   "28802448438c2f76": "Ejecutar una vez si se omitió",
-  "cb6a9fca98dcf52b": "Si T3 Code estaba apagado o en reposo a esa hora, se ejecuta una vez cuando vuelva en lugar de esperar a la próxima."
+  "cb6a9fca98dcf52b": "Si T3 Code estaba apagado o en reposo a esa hora, se ejecuta una vez cuando vuelva en lugar de esperar a la próxima.",
+  "4f9386d0bebc066a": ["Más para ", ["server"]],
+  "6897b594f56805a7": ["Mostrar herramientas de ", ["server"]]
 }

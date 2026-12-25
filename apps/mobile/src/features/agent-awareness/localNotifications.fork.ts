@@ -3,10 +3,9 @@ import { AuthOrchestrationReadScope, AuthSessionId, type EnvironmentId } from "@
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";
-import { msg } from "gt-react-native";
+import { getMessages, mSource, msg } from "gt-react-native";
 import { AppState } from "react-native";
 
-import { m } from "../../i18n/messages";
 import type { SavedRemoteConnection } from "../../lib/connection";
 import { runtime } from "../../lib/runtime";
 import { appAtomRegistry } from "../../state/atom-registry";
@@ -27,7 +26,8 @@ function appScheme(): string {
 }
 
 /** Copy for the native service, resolved in the language on screen when the service starts. */
-function nativeLabels(): Record<string, string> {
+async function nativeLabels(): Promise<Record<string, string>> {
+  const m = await getMessages();
   return {
     waiting_for_approval: m(msg("Approval needed")),
     waiting_for_input: m(msg("Waiting for input")),
@@ -69,7 +69,7 @@ export class LocalNotificationSetupError extends Schema.TaggedError<LocalNotific
   { cause: Schema.Defect() },
 ) {
   override get message(): string {
-    return m(msg("Could not set up background notifications for this environment."));
+    return mSource(msg("Could not set up background notifications for this environment."));
   }
 }
 
@@ -79,6 +79,7 @@ const registerEnvironment = Effect.fn("localNotifications.registerEnvironment")(
 ) {
   const bridge = native;
   if (bridge === null) return;
+  const m = yield* Effect.promise(() => getMessages());
   const pairing = yield* authEnvironment.createPairingCredential.run(appAtomRegistry, {
     environmentId: connection.environmentId,
     input: { label: m(msg("Android notifications")), scopes: [AuthOrchestrationReadScope] },
@@ -128,7 +129,10 @@ export const syncLocalNotifications = Effect.fn("localNotifications.sync")(funct
     native.removeEnvironment(entry.id);
     yield* revokeSession(entry.id as EnvironmentId, entry.sessionId);
   }
-  if (native.getStatus().enabled) native.start(appScheme(), nativeLabels());
+  if (native.getStatus().enabled) {
+    const labels = yield* Effect.promise(nativeLabels);
+    native.start(appScheme(), labels);
+  }
   return { failed } satisfies LocalNotificationSyncResult;
 });
 
@@ -139,7 +143,7 @@ export const enableLocalNotifications = Effect.fn("localNotifications.enable")(f
   if (permission.type !== "granted" || native === null) {
     return { permission, failed: [] as ReadonlyArray<string> };
   }
-  native.start(appScheme(), nativeLabels());
+  native.start(appScheme(), yield* Effect.promise(nativeLabels));
   const { failed } = yield* syncLocalNotifications(connections);
   return { permission, failed };
 });

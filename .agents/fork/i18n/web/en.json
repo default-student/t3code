@@ -446,5 +446,7 @@
   "be481260c73646c4": "Takes no parameters.",
   "f2fcad2921e9151e": "Required",
   "28802448438c2f76": "Run once if missed",
-  "cb6a9fca98dcf52b": "If T3 Code was off or asleep at that time, run once when it is back instead of waiting for the next time."
+  "cb6a9fca98dcf52b": "If T3 Code was off or asleep at that time, run once when it is back instead of waiting for the next time.",
+  "4f9386d0bebc066a": ["More for ", ["server"]],
+  "6897b594f56805a7": ["Show tools of ", ["server"]]
 }

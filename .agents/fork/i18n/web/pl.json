@@ -450,5 +450,7 @@
   "be481260c73646c4": "Nie przyjmuje parametrów.",
   "f2fcad2921e9151e": "Wymagany",
   "28802448438c2f76": "Uruchom raz, jeśli pominięto",
-  "cb6a9fca98dcf52b": "Jeśli T3 Code był wtedy wyłączony lub uśpiony, uruchom zadanie raz po jego powrocie zamiast czekać na następny termin."
+  "cb6a9fca98dcf52b": "Jeśli T3 Code był wtedy wyłączony lub uśpiony, uruchom zadanie raz po jego powrocie zamiast czekać na następny termin.",
+  "4f9386d0bebc066a": ["Więcej dla ", ["server"]],
+  "6897b594f56805a7": ["Pokaż narzędzia ", ["server"]]
 }

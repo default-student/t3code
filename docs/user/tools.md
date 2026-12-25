@@ -135,9 +135,10 @@ exact name. Agents can switch and install skills too, with T3 Code's `t3_skills_
 ## Per project
 
 In **Settings → Tools**, pick a project at the top: **Servers in this project** switches the
-environment's servers off or on there and adds servers only that project's agents get. You can also
-ask an agent to do it. In the file,
-`projectSettingsOverrides`, keyed by project id, changes these for one project:
+environment's servers off or on there and adds servers only that project's agents get. **This
+project's servers** lists them so you can sign in to or out of one, or remove it. You can also ask
+an agent to do it. In the file, `projectSettingsOverrides`, keyed by project id, changes these for
+one project:
 
 ```json
 {

@@ -16,6 +16,7 @@ import * as Schedule from "effect/Schedule";
 import * as Stream from "effect/Stream";
 import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
 
+import { makeForegroundWorkTracker } from "../orchestration-v2/foregroundWork.ts";
 import type { AgentAwarenessThread } from "../orchestration-v2/ProjectionStore.ts";
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
 import * as ServerEnvironment from "../environment/ServerEnvironment.ts";
@@ -38,6 +39,13 @@ const ACCESS_RECHECK_INTERVAL = Duration.seconds(60);
 // Mirrors the relay: a run can end moments before its continuation starts.
 const COMPLETION_CONFIRM_DELAY = Duration.seconds(5);
 // A phone that reconnects still hears about work that finished while it was away.
+interface ChildWait {
+  readonly parentId: ThreadId;
+  readonly wait: SubagentRequestAwareness & {
+    readonly child: { readonly topLevelThreadId: ThreadId };
+  };
+}
+
 const CATCH_UP_WINDOW_MS = 60 * 60 * 1000;
 
 export interface LocalAgentNotificationEvent {
@@ -74,10 +82,7 @@ export const localAgentNotificationFeed = (sources: LocalAgentNotificationSource
       const scope = yield* Effect.scope;
       const work = yield* Queue.unbounded<PendingWork>();
       const emitted = new Map<ThreadId, string>();
-      const childWaits = new Map<
-        ThreadId,
-        { readonly parentId: ThreadId; readonly wait: SubagentRequestAwareness }
-      >();
+      const childWaits = new Map<ThreadId, ChildWait>();
 
       const topLevelOf = Effect.fnUntraced(function* (child: AgentAwarenessThread) {
         const seen = new Set<ThreadId>([child.id]);
@@ -92,7 +97,7 @@ export const localAgentNotificationFeed = (sources: LocalAgentNotificationSource
       });
 
       const newestChildWait = (parentId: ThreadId) => {
-        let newest: SubagentRequestAwareness | null = null;
+        let newest: ChildWait["wait"] | null = null;
         for (const entry of childWaits.values()) {
           if (entry.parentId !== parentId) continue;
           if (newest === null || DateTime.isGreaterThan(entry.wait.updatedAt, newest.updatedAt)) {
@@ -119,6 +124,7 @@ export const localAgentNotificationFeed = (sources: LocalAgentNotificationSource
             childWaits.set(thread.id, {
               parentId,
               wait: {
+                child: { topLevelThreadId: parentId },
                 requestId: wait.id,
                 updatedAt: thread.updatedAt,
                 waitsForInput: wait.waitsForInput,
@@ -222,6 +228,7 @@ export const layer = HttpRouter.add(
         Effect.map((snapshot) => snapshot.threads[0] ?? null),
         Effect.orElseSucceed(() => null),
       );
+    const isForegroundItem = makeForegroundWorkTracker();
     const feed = localAgentNotificationFeed({
       environmentId,
       readThread,
@@ -239,7 +246,7 @@ export const layer = HttpRouter.add(
         Effect.orElseSucceed(() => []),
       ),
       changedThreadIds: threads.streamDomainEvents.pipe(
-        Stream.filter(shouldPublishAgentAwarenessEvent),
+        Stream.filter((event) => shouldPublishAgentAwarenessEvent(event, isForegroundItem(event))),
         Stream.map((event) => event.threadId),
         Stream.catchCause(() => Stream.empty),
       ),

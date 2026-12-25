@@ -451,5 +451,7 @@
   "be481260c73646c4": "Erwartet keine Parameter.",
   "f2fcad2921e9151e": "Erforderlich",
   "28802448438c2f76": "Einmal nachholen, falls verpasst",
-  "cb6a9fca98dcf52b": "Wenn T3 Code zu diesem Zeitpunkt aus war oder geschlafen hat, läuft die Aufgabe einmal, sobald es wieder läuft, statt auf den nächsten Termin zu warten."
+  "cb6a9fca98dcf52b": "Wenn T3 Code zu diesem Zeitpunkt aus war oder geschlafen hat, läuft die Aufgabe einmal, sobald es wieder läuft, statt auf den nächsten Termin zu warten.",
+  "4f9386d0bebc066a": ["Mehr für ", ["server"]],
+  "6897b594f56805a7": ["Tools von ", ["server"], " anzeigen"]
 }

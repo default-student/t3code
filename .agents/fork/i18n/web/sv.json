@@ -446,5 +446,7 @@
   "be481260c73646c4": "Tar inga parametrar.",
   "f2fcad2921e9151e": "Obligatorisk",
   "28802448438c2f76": "Kör en gång om missad",
-  "cb6a9fca98dcf52b": "Om T3 Code var avstängt eller i viloläge vid den tiden körs uppgiften en gång när det är tillbaka i stället för att vänta till nästa gång."
+  "cb6a9fca98dcf52b": "Om T3 Code var avstängt eller i viloläge vid den tiden körs uppgiften en gång när det är tillbaka i stället för att vänta till nästa gång.",
+  "4f9386d0bebc066a": ["Mer för ", ["server"]],
+  "6897b594f56805a7": ["Visa verktyg för ", ["server"]]
 }

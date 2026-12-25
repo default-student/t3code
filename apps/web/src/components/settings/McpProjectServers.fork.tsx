@@ -9,7 +9,7 @@ import {
 import { useAtomValue } from "@effect/atom-react";
 import { mcpServerEnabledPatch, mcpServerProjectPatch } from "@t3tools/shared/agentToolsPatches";
 import { T, useGT } from "gt-react";
-import { EllipsisIcon, PlusIcon } from "lucide-react";
+import { EllipsisIcon, PlusIcon, WrenchIcon } from "lucide-react";
 
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -25,12 +25,33 @@ import { useSettingsScope } from "./SettingsScopeContext";
 
 const T3_SERVER_NAME = "t3-code";
 
-/** The row menu entry on upstream's server list. */
-export function ShowToolsMenuItem({ onClick }: { readonly onClick: () => void }) {
+function ShowToolsMenuItem({ onClick }: { readonly onClick: () => void }) {
   return (
     <MenuItem onClick={onClick}>
       <T context="opens the list of tools an MCP server offers">Show tools</T>
     </MenuItem>
+  );
+}
+
+/** The row button on upstream's server list. */
+export function ShowToolsButton({
+  server,
+  onClick,
+}: {
+  readonly server: string;
+  readonly onClick: () => void;
+}) {
+  const gt = useGT();
+  return (
+    <Button
+      size="icon-sm"
+      variant="ghost"
+      aria-label={gt`Show tools of ${{ server }}`}
+      title={gt`Show tools of ${{ server }}`}
+      onClick={onClick}
+    >
+      <WrenchIcon aria-hidden />
+    </Button>
   );
 }
 

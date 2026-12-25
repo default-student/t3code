@@ -8,7 +8,7 @@ import {
   type SidebarUserFolders,
 } from "@t3tools/contracts";
 import { ChevronDownIcon, EllipsisIcon, FolderClosedIcon, FolderOpenIcon } from "lucide-react";
-import { msg, T, useGT, useMessages } from "gt-react";
+import { getMessages, msg, T, useGT, useMessages } from "gt-react";
 import {
   createContext,
   useContext,
@@ -18,7 +18,6 @@ import {
   type ReactNode,
 } from "react";
 
-import { m } from "~/i18n/messages";
 import { cn, randomUUID } from "~/lib/utils";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { readLocalApi } from "../../localApi";
@@ -156,6 +155,7 @@ const MENU_ADD_PROJECT_PREFIX = "user-folder-add:";
 /** Items and handling the boring sidebar adds to a project folder's menu. */
 export function useSidebarUserFolderProjectMenu() {
   const actions = useSidebarUserFolderActions();
+  const m = useMessages();
   return {
     items: (group: UserFolderProjectGroup): ContextMenuItem[] => {
       const state = readSidebarUserFolders();
@@ -211,6 +211,7 @@ async function openFolderMenu(
 ) {
   const api = readLocalApi();
   if (!api) return;
+  const m = await getMessages();
   const state = readSidebarUserFolders();
   const place = userFolderSiblingPosition(state, folder.id);
   const folderPaths = new Map(

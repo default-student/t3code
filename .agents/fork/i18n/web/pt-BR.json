@@ -455,5 +455,7 @@
   "be481260c73646c4": "Não recebe parâmetros.",
   "f2fcad2921e9151e": "Obrigatório",
   "28802448438c2f76": "Executar uma vez se perdido",
-  "cb6a9fca98dcf52b": "Se o T3 Code estava desligado ou em suspensão nesse horário, executa uma vez quando voltar em vez de esperar o próximo horário."
+  "cb6a9fca98dcf52b": "Se o T3 Code estava desligado ou em suspensão nesse horário, executa uma vez quando voltar em vez de esperar o próximo horário.",
+  "4f9386d0bebc066a": ["Mais para ", ["server"]],
+  "6897b594f56805a7": ["Mostrar ferramentas de ", ["server"]]
 }
