@@ -8,10 +8,9 @@ name: Fork upstream sync
 
 on:
   schedule:
-    # Hourly on purpose: GitHub drops most scheduled runs of this fork (an hourly cron got 1 to 4
-    # runs a day, a daily or two-day cron none at all). A run without a new tag ends after the
-    # API check below. Not on the full hour, when GitHub drops the most.
-    - cron: "29 * * * *"
+    # Every two days, staggered with the other forks, not on the full hour. GitHub disabled this
+    # fork's workflows once after a month of hourly runs; keep the schedule rare.
+    - cron: "29 6 1-31/2 * *"
   workflow_dispatch:
     inputs:
       tag:

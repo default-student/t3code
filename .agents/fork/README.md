@@ -119,11 +119,12 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
   von selbst). Die Upstream-Tests `scripts/notify-discord-release.test.ts` und
   `scripts/build-desktop-artifact.test.ts` lesen gelöschte Workflows und schlagen im Fork fehl;
   der Sync führt sie nicht aus.
-- `.github/workflows/fork-upstream-sync.yml` läuft stündlich zur Minute 29. GitHub lässt bei
-  diesem Fork die meisten geplanten Läufe ausfallen: stündlich ergab 1 bis 4 Läufe am Tag, täglich
-  oder alle zwei Tage im Dezember 2026 tagelang keinen. Vor Checkout und Setup prüft es per API, ob
-  `fork/main` das neueste stabile Upstream-Release schon enthält, ein Lauf ohne neues Release
-  dauert deshalb nur Sekunden. Gibt es ein neues, führt es
+- `.github/workflows/fork-upstream-sync.yml` läuft alle zwei Tage um 06:29 UTC (ungerade Tage,
+  gestaffelt mit den anderen Forks). Nach einem Monat mit stündlichem Cron hat GitHub am
+  2026-12-17 alle Workflows dieses Forks abgeschaltet („Workflows on this fork have been
+  disabled“); das zeigt nur die Actions-Seite im Browser, die API meldet weiter `enabled: true`.
+  Wieder einschalten dort mit „I understand my workflows…“. Vor Checkout und Setup prüft es per
+  API, ob `fork/main` das neueste stabile Upstream-Release schon enthält. Gibt es ein neues, führt es
   `.agents/fork/sync-upstream.sh <tag>` aus:
   - Merge-Commit, generierte Dateien (Lockfile, `routeTree.gen.ts`, i18n-Kataloge) und
     `agentContextBudget.json` werden automatisch aufgelöst.
