@@ -1,11 +1,8 @@
 // fork: skills. What the fork adds to upstream's Settings → Tools: a project's own MCP servers
 // and switches, the tools a server offers, T3's built-in server, and pasting a vendor's JSON.
-import {
-  mcpServerTransportSummary,
-  type EnvironmentId,
-  type ProjectId,
-  type ServerSettingsPatch,
-} from "@t3tools/contracts";
+import { mcpServerTransportSummary } from "@t3tools/contracts/agentTools";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ServerSettingsPatch } from "@t3tools/contracts/settings";
 import { useAtomValue } from "@effect/atom-react";
 import { mcpServerEnabledPatch, mcpServerProjectPatch } from "@t3tools/shared/agentToolsPatches";
 import { T, useGT } from "gt-react";
@@ -129,11 +126,7 @@ function ProjectMcpServers({
   });
   const entries = settings?.projectSettingsOverrides[projectId]?.mcpServers;
   const rows = listMcpServerRows({ environment: settings?.mcpServers ?? {}, project: entries });
-  const servers = useMcpServerDialog({
-    environmentId,
-    names: new Set(rows.filter((row) => row.origin === "project").map((row) => row.name)),
-    projectId,
-  });
+  const servers = useMcpServerDialog({ environmentId, projectId });
   const write = (patch: ServerSettingsPatch | null) => {
     if (patch !== null) void updateSettings({ environmentId, input: { patch } });
   };
@@ -210,7 +203,7 @@ function ProjectMcpServers({
                     <MenuPopup align="end">
                       <ShowToolsMenuItem onClick={() => onShowTools(row.name, cwd)} />
                       {row.origin === "project" ? (
-                        <MenuItem onClick={() => servers.edit(row.name, row.config)}>
+                        <MenuItem onClick={() => servers.edit(row.name, row.config, projectId)}>
                           <T>Edit</T>
                         </MenuItem>
                       ) : null}

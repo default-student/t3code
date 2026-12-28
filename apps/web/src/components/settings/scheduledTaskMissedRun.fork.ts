@@ -1,5 +1,5 @@
 // fork: scheduled catch-up. Draft mapping for the fixed-time `missedRun` switch.
-import type { ScheduledTaskSchedule } from "@t3tools/contracts";
+import type { ScheduledTaskSchedule } from "@t3tools/contracts/scheduledTask";
 
 export interface MissedRunDraft {
   readonly runMissedOnce: boolean;

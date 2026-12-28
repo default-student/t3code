@@ -1,5 +1,6 @@
 import Constants from "expo-constants";
-import { AuthOrchestrationReadScope, AuthSessionId, type EnvironmentId } from "@t3tools/contracts";
+import { AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
+import { AuthSessionId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as Schema from "effect/Schema";

@@ -1,12 +1,11 @@
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import { scopedThreadKey, scopeThreadRef } from "@t3tools/client-runtime/environment";
+import type { ContextMenuItem, ContextMenuSource } from "@t3tools/contracts/ipc";
 import {
   SIDEBAR_USER_FOLDER_NAME_MAX_LENGTH,
-  type ContextMenuItem,
-  type ContextMenuSource,
   type SidebarUserFolder,
   type SidebarUserFolders,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/sidebarFolders";
 import { ChevronDownIcon, EllipsisIcon, FolderClosedIcon, FolderOpenIcon } from "lucide-react";
 import { getMessages, msg, T, useGT, useMessages } from "gt-react";
 import {

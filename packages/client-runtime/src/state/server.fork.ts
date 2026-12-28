@@ -1,10 +1,10 @@
 // fork: skills. The fork's environment atoms: read-only facts about the skill folders the
 // agents report, an MCP server's tools, and the installs that change skills.
 // createServerEnvironmentAtoms spreads these in with one line.
-import type { Atom } from "effect/reactivity";
+import type * as Atom from "effect/reactivity/Atom";
 
 import type * as EnvironmentRegistry from "../connection/registry.ts";
-import { WS_METHODS } from "@t3tools/contracts";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { createEnvironmentRpcCommand, createEnvironmentRpcQueryAtomFamily } from "./runtime.ts";
 
 export function createForkServerEnvironmentAtoms<R, E>(

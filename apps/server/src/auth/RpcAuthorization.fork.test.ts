@@ -1,5 +1,6 @@
 // fork: skills. The fork's WebSocket methods need the scopes their reach calls for.
-import { AuthFilesystemReadScope, AuthProvidersManageScope, WS_METHODS } from "@t3tools/contracts";
+import { AuthFilesystemReadScope, AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 import { describe, expect, it } from "@effect/vitest";
 
 import { RPC_REQUIRED_SCOPES } from "./RpcAuthorization.ts";

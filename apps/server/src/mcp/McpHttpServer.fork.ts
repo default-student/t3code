@@ -1,6 +1,6 @@
 // fork: skills. The skills toolkit's registration and the list of every toolkit `/mcp` registers.
 // McpHttpServer.ts hooks in with one line each, so upstream merges rarely touch fork code.
-import type { Toolkit } from "effect/ai";
+import type * as Toolkit from "effect/ai/Toolkit";
 import * as Layer from "effect/Layer";
 
 import * as ThreadCommandExecutor from "../orchestration-v2/ThreadCommandExecutor.ts";

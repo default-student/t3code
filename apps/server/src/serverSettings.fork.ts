@@ -1,6 +1,7 @@
 // fork: skills. `ServerSettingsService.updateSkills`; serverSettings.ts hooks it in with one line
 // per spot, so upstream merges rarely touch fork code.
-import type { ProjectId, ServerSettings, ServerSettingsError } from "@t3tools/contracts";
+import type { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ServerSettings, ServerSettingsError } from "@t3tools/contracts/settings";
 import { skillsDisabledPatch } from "@t3tools/shared/agentToolsPatches";
 import { applyServerSettingsPatch } from "@t3tools/shared/serverSettings";
 import * as Effect from "effect/Effect";

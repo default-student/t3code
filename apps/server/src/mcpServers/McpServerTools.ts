@@ -5,17 +5,19 @@
  * read from its toolkits without starting anything.
  */
 import {
+  type McpServerTransport,
+  mcpServerVariableRecord,
+  T3_MCP_SERVER_NAME,
+} from "@t3tools/contracts/agentTools";
+import {
   type McpServerTool,
   type McpServerToolParameter,
   McpServerToolsError,
   McpServerToolsErrorReason,
   type McpServerToolsInput,
   type McpServerToolsResult,
-  type McpServerTransport,
-  mcpServerVariableRecord,
-  type ServerSettingsError,
-  T3_MCP_SERVER_NAME,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/mcpServerTools";
+import type { ServerSettingsError } from "@t3tools/contracts/settings";
 import type { Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { resolveProjectSettings } from "@t3tools/shared/projectSettings";
@@ -26,7 +28,7 @@ import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
-import { Tool } from "effect/ai";
+import * as Tool from "effect/ai/Tool";
 
 import { T3_MCP_TOOLKITS } from "../mcp/McpHttpServer.fork.ts";
 import {

@@ -1,4 +1,5 @@
-import { type EnvironmentId, resolveEnvironmentMachineKind } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { resolveEnvironmentMachineKind } from "@t3tools/contracts/server";
 import { msg, T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { AlertTriangleIcon, CheckIcon, CopyIcon } from "lucide-react";
 import { lazy, Suspense, useState } from "react";

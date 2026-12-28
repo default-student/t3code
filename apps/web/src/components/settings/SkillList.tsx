@@ -11,7 +11,7 @@ import { SettingsGroup } from "./SettingsGroup";
 import { SkillAgents } from "./SkillAgents";
 import { type SkillEnvironment, SkillEnvironmentMarks } from "./SkillEnvironments";
 import { TruncatedText } from "./TruncatedText";
-import type { EnvironmentId } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
   SOURCE_GROUP_PREVIEW,
   skillAvailability,

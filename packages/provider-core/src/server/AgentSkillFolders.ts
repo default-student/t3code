@@ -3,7 +3,7 @@
  * and the `skills` CLI agent id that links an install there; ids and folders follow
  * vercel-labs/skills' `src/agents.ts`. The CLI writes every install to `.agents/skills`.
  */
-import type { ProviderDriverKind } from "@t3tools/contracts";
+import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 
 /** The folder the `skills` CLI installs into, at home and in a project. */
 export const STANDARD_SKILL_FOLDER = ".agents/skills";

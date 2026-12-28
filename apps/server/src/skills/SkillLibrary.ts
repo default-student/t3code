@@ -3,12 +3,12 @@
  * report. The CLI's lock files say where each install came from, which groups skills by
  * source and limits Update to what it installed. On/off switches stay in settings.
  */
+import type { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider } from "@t3tools/contracts/server";
 import {
   type InstalledSkillInput,
   MAX_SKILL_BUNDLE_BYTES,
   MAX_SKILL_BUNDLE_FILES,
-  type ProviderDriverKind,
-  type ServerProvider,
   type SkillFileEntry,
   type SkillBundle,
   type SkillExportInput,
@@ -22,7 +22,7 @@ import {
   SkillLibraryError,
   type SkillPreviewInput,
   type SkillPreviewResult,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/skills";
 import {
   STANDARD_SKILL_FOLDER,
   agentSkillFolderRoots,

@@ -1,9 +1,9 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import {
-  type EnvironmentId,
   MAX_SKILLS_PER_INSTALL,
   type SkillInstallTarget,
   type SkillPreviewItem,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/skills";
 import { T, useGT, useMessages, Var, plural, part } from "gt-react";
 import { AlertTriangleIcon, SearchIcon } from "lucide-react";
 import { useId, useState } from "react";

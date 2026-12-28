@@ -3,7 +3,7 @@ import type {
   McpServerProjectOverride,
   McpServerTransport,
   McpServerVariable,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/agentTools";
 
 /** Where a server in a project's list comes from. */
 export type McpServerOrigin =

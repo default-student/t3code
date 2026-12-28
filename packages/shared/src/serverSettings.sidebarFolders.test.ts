@@ -1,5 +1,5 @@
 // Fork: user folders. A patch must replace the tree, not deep-merge into it.
-import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts";
+import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 import { describe, expect, it } from "vite-plus/test";
 
 import { applyServerSettingsPatch } from "./serverSettings.ts";

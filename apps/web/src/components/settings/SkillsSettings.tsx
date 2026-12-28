@@ -1,12 +1,8 @@
-import {
-  AuthProvidersManageScope,
-  type EnvironmentId,
-  type ProjectId,
-  type ServerProvider,
-  type ServerSettingsPatch,
-  type SkillFolderInfo,
-  type SkillInstallTarget,
-} from "@t3tools/contracts";
+import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ServerProvider } from "@t3tools/contracts/server";
+import type { ServerSettingsPatch } from "@t3tools/contracts/settings";
+import type { SkillFolderInfo, SkillInstallTarget } from "@t3tools/contracts/skills";
 import { useAtomValue } from "@effect/atom-react";
 import { isSkillDisabled } from "@t3tools/shared/agentTools";
 import { skillsDisabledPatch } from "@t3tools/shared/agentToolsPatches";

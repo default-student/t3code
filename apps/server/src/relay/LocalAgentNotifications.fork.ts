@@ -1,10 +1,7 @@
-import {
-  AuthOrchestrationReadScope,
-  isListedThreadLineage,
-  type EnvironmentId,
-  type Project,
-  type ThreadId,
-} from "@t3tools/contracts";
+import { AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
+import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { isListedThreadLineage } from "@t3tools/contracts/orchestrationV2";
+import type { Project } from "@t3tools/contracts/project";
 import type { RelayAgentActivityState } from "@t3tools/contracts/relay";
 import { type SubagentRequestAwareness, subagentUserWait } from "@t3tools/shared/agentAwareness";
 import * as DateTime from "effect/DateTime";
@@ -14,7 +11,9 @@ import * as Option from "effect/Option";
 import * as Queue from "effect/Queue";
 import * as Schedule from "effect/Schedule";
 import * as Stream from "effect/Stream";
-import { HttpRouter, HttpServerRequest, HttpServerResponse } from "effect/http";
+import * as HttpRouter from "effect/http/HttpRouter";
+import * as HttpServerRequest from "effect/http/HttpServerRequest";
+import * as HttpServerResponse from "effect/http/HttpServerResponse";
 
 import { makeForegroundWorkTracker } from "../orchestration-v2/foregroundWork.ts";
 import type { AgentAwarenessThread } from "../orchestration-v2/ProjectionStore.ts";

@@ -1,4 +1,4 @@
-import type { AgentToolsList, ThreadToolOverrides } from "@t3tools/contracts";
+import type { AgentToolsList, ThreadToolOverrides } from "@t3tools/contracts/agentTools";
 
 export type ComposerToolKind = keyof ThreadToolOverrides;
 

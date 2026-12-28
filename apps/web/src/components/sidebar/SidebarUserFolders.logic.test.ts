@@ -1,4 +1,7 @@
-import { DEFAULT_SIDEBAR_USER_FOLDERS, type SidebarUserFolders } from "@t3tools/contracts";
+import {
+  DEFAULT_SIDEBAR_USER_FOLDERS,
+  type SidebarUserFolders,
+} from "@t3tools/contracts/sidebarFolders";
 import { describe, expect, it } from "vite-plus/test";
 
 import {

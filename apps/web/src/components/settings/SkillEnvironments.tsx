@@ -1,9 +1,6 @@
-import {
-  type EnvironmentId,
-  resolveEnvironmentMachineKind,
-  type ServerProvider,
-  type SkillFolderInfo,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { resolveEnvironmentMachineKind, type ServerProvider } from "@t3tools/contracts/server";
+import type { SkillFolderInfo } from "@t3tools/contracts/skills";
 import { RegistryContext, useAtomValue } from "@effect/atom-react";
 import {
   isProviderWorkspaceSnapshotScanning,
@@ -12,7 +9,8 @@ import {
 import { useGT, plural, part } from "gt-react";
 import { NetworkIcon } from "lucide-react";
 import * as Option from "effect/Option";
-import { AsyncResult, Atom } from "effect/reactivity";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
+import * as Atom from "effect/reactivity/Atom";
 import { useContext } from "react";
 
 import { serverEnvironment } from "../../state/server";

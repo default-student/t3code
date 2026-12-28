@@ -9,7 +9,7 @@ import {
   SIDEBAR_USER_FOLDER_NAME_MAX_LENGTH,
   type SidebarUserFolder,
   type SidebarUserFolders,
-} from "@t3tools/contracts";
+} from "@t3tools/contracts/sidebarFolders";
 
 export interface UserFolderProjectGroup {
   readonly memberProjects: ReadonlyArray<{ readonly physicalProjectKey: string }>;

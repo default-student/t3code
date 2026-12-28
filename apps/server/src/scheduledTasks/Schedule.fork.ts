@@ -1,5 +1,8 @@
 // fork: scheduled catch-up
-import type { ScheduledTaskSchedule, ScheduledTaskUpsertSchedule } from "@t3tools/contracts";
+import type {
+  ScheduledTaskSchedule,
+  ScheduledTaskUpsertSchedule,
+} from "@t3tools/contracts/scheduledTask";
 
 type FixedTimeOrInterval = Exclude<
   ScheduledTaskUpsertSchedule,

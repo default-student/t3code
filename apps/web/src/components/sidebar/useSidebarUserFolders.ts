@@ -5,9 +5,12 @@
  * a pending value until the server echoes them.
  */
 import { useAtomValue } from "@effect/atom-react";
-import { DEFAULT_SIDEBAR_USER_FOLDERS, type SidebarUserFolders } from "@t3tools/contracts";
+import {
+  DEFAULT_SIDEBAR_USER_FOLDERS,
+  type SidebarUserFolders,
+} from "@t3tools/contracts/sidebarFolders";
 import * as Equal from "effect/Equal";
-import { Atom } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
 import { useEffect, useSyncExternalStore } from "react";
 
 import { environmentCatalog } from "../../connection/catalog";

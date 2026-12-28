@@ -1,11 +1,11 @@
 // fork: skills. A draft keeps the MCP servers and skills its thread will start with switched on
 // or off (`toolOverrides`), until it moves to another project. composerDraftStore.ts calls these
 // with one line per hook point.
-import { ThreadToolOverrides } from "@t3tools/contracts";
+import { ThreadToolOverrides } from "@t3tools/contracts/agentTools";
 import * as Schema from "effect/Schema";
 
 export { threadToolOverridesEqual } from "@t3tools/shared/agentTools";
-export type { ThreadToolOverrides } from "@t3tools/contracts";
+export type { ThreadToolOverrides } from "@t3tools/contracts/agentTools";
 
 /** The persisted draft's field. */
 export const PersistedToolOverrides = Schema.optionalKey(ThreadToolOverrides);

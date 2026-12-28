@@ -1,5 +1,6 @@
 import { FileTree, useFileTree } from "@pierre/trees/react";
-import type { EnvironmentId, SkillFileEntry } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { SkillFileEntry } from "@t3tools/contracts/skills";
 import { T, useGT, Var } from "gt-react";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 import { useState } from "react";

@@ -1,7 +1,8 @@
 // fork: skills. Scopes for the fork's WebSocket methods, spread into `RPC_REQUIRED_SCOPES`.
 // The client-guarded ones (install, preview, update, remove, import) arrive there through
 // `CLIENT_GUARDED_RPC_SCOPES`.
-import { AuthFilesystemReadScope, AuthProvidersManageScope, WS_METHODS } from "@t3tools/contracts";
+import { AuthFilesystemReadScope, AuthProvidersManageScope } from "@t3tools/contracts/auth";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
 
 export const FORK_RPC_REQUIRED_SCOPES = {
   // The server lists skill folders itself; a client never names a path.

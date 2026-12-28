@@ -1,4 +1,4 @@
-import type { AgentToolsList } from "@t3tools/contracts";
+import type { AgentToolsList } from "@t3tools/contracts/agentTools";
 import { describe, expect, it } from "vite-plus/test";
 
 import { deriveComposerToolRows, nextComposerToolOverrides } from "./composerTools.logic";

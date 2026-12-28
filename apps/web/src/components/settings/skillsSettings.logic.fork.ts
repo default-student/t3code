@@ -1,12 +1,8 @@
 // fork: skills. Logic for Settings > Skills.
-import {
-  type EnvironmentId,
-  type ProviderDriverKind,
-  type ProviderInstanceId,
-  type ServerProvider,
-  type ServerProviderSkill,
-  type SkillFolderInfo,
-} from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ServerProvider, ServerProviderSkill } from "@t3tools/contracts/server";
+import type { SkillFolderInfo } from "@t3tools/contracts/skills";
 import { resolveProviderSkillSourceKind } from "@t3tools/client-runtime/providerSkills";
 import { msg, type Msg, getLocale, mSource } from "gt-react";
 

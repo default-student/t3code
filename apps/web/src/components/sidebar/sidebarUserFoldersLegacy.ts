@@ -3,7 +3,7 @@
  * store imports this module first, so the tree moves to its own key (until it reaches the
  * server) before the store reads the blob and its next write drops the field.
  */
-import { SidebarUserFolders } from "@t3tools/contracts";
+import { SidebarUserFolders } from "@t3tools/contracts/sidebarFolders";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 

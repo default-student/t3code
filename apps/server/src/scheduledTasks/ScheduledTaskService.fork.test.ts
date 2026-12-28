@@ -2,7 +2,7 @@
 // oxlint-disable t3code/no-mock-soup-in-tests -- same doubles as the allowlisted ScheduledTaskService.schedule.test.ts; scheduled tasks have no Story harness.
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import { expect, it } from "@effect/vitest";
-import { ScheduledTaskUpsertInput } from "@t3tools/contracts";
+import { ScheduledTaskUpsertInput } from "@t3tools/contracts/scheduledTask";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";

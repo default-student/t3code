@@ -1,4 +1,5 @@
-import type { EnvironmentId, McpServerTool } from "@t3tools/contracts";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { McpServerTool } from "@t3tools/contracts/mcpServerTools";
 import { T, useGT, useMessages, part, plural } from "gt-react";
 import { ChevronDownIcon } from "lucide-react";
 import { memo, useState } from "react";
