@@ -33,13 +33,15 @@ if [[ -n "$(git ls-tree HEAD -- "$workflows")" ]]; then
 fi
 
 # Generated files: take upstream's version, regenerate below.
-while IFS= read -r file; do
+# Read the whole list first: a running `git diff` and `git checkout` in the loop race for index.lock.
+mapfile -t conflicted < <(git diff --name-only --diff-filter=U)
+for file in "${conflicted[@]}"; do
   [[ -z "$file" ]] && continue
   if [[ "$file" =~ $generated_pattern ]]; then
     git checkout --theirs -- "$file"
     git add -- "$file"
   fi
-done < <(git diff --name-only --diff-filter=U)
+done
 
 # Context budget: upstream's numbers plus what the fork adds on top of the merge base.
 budget=apps/server/src/provider/agentContextBudget.json
