@@ -132,8 +132,11 @@ jobs:
             echo
             echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           } > pr.md
+          # The branch alone marks the tag; a refused pull request (Actions may not create one
+          # unless the repository allows it) must not hide that.
           gh pr create --draft --base fork/main --head "$branch" \
-            --title "Upstream $TAG übernehmen (Merge-Konflikte)" --body-file pr.md
+            --title "Upstream $TAG übernehmen (Merge-Konflikte)" --body-file pr.md ||
+            echo "::warning::Could not open a pull request for $branch. Allow it under Settings, Actions, General, or resolve the merge from this run's error."
           echo "::error::Merging upstream $TAG has conflicts: $(paste -sd ' ' "$conflicts"). Resolve locally: git fetch upstream --tags && .agents/fork/sync-upstream.sh $TAG, fix the files, git commit, push to fork/main. Later runs skip $TAG while the branch $branch exists."
           exit 1
 
@@ -143,9 +146,9 @@ jobs:
         continue-on-error: true
         run: |
           vp run check
-          (cd packages/contracts && vp test run)
-          (cd packages/shared && vp test run)
-          (cd packages/client-runtime && vp test run)
+          (cd packages/contracts && vp run test)
+          (cd packages/shared && vp run test)
+          (cd packages/client-runtime && vp run test)
           (cd apps/web && vp test run --project unit)
           (cd apps/server && vp test run src/skills src/mcpServers src/mcp src/serverSettings.test.ts src/auth src/ws.test.ts)
 
@@ -171,5 +174,7 @@ jobs:
           fi
           gh pr create --base fork/main --head "$branch" \
             --title "Upstream $TAG übernehmen (Prüfungen fehlgeschlagen)" \
-            --body "Der Merge von \`$TAG\` war konfliktfrei, aber Typecheck oder Tests schlagen fehl: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Nach dem Fix nicht squashen, sondern mit Merge-Commit übernehmen."
+            --body "Der Merge von \`$TAG\` war konfliktfrei, aber Typecheck oder Tests schlagen fehl: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. Nach dem Fix nicht squashen, sondern mit Merge-Commit übernehmen." ||
+            echo "::warning::Could not open a pull request for $branch."
+          echo "::error::Upstream $TAG merged without conflicts, but typecheck or tests fail. The merge is on $branch."
           exit 1

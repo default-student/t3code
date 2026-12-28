@@ -49,7 +49,6 @@ unter `FORK_FILES` gelisteten Dateien (Skills-Dienste, Settings-Seiten, Sidebar-
 | Upstream-Datei                                                                                              | Einhängepunkt                                                                                                   |
 | ----------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `packages/contracts/src/rpc.ts`, `clientRpcPermissions.ts`                                                  | Spread von `rpc.fork.ts` (Methoden, RPCs, Scopes)                                                               |
-| `packages/contracts/src/index.ts`                                                                           | Re-Exporte `skills.ts`, `mcpServerTools.ts`, `sidebarFolders.ts`                                                |
 | `packages/contracts/src/settings.ts`                                                                        | Feld `sidebarUserFolders` (Settings und Patch)                                                                  |
 | `packages/contracts/src/orchestrationV2.ts`                                                                 | Feld `toolOverrides` im Thread-Launch                                                                           |
 | `packages/contracts/src/agentTools.ts`                                                                      | `T3_MCP_SERVER_NAME` exportiert                                                                                 |
@@ -75,7 +74,7 @@ unter `FORK_FILES` gelisteten Dateien (Skills-Dienste, Settings-Seiten, Sidebar-
 | `apps/web/src/components/settings/settingsSearch.ts`                                                        | Pfad `/settings/skills`, Spread von `settingsSearch.fork.ts`                                                    |
 | `apps/web/src/components/settings/SettingsBreadcrumb.tsx`                                                   | `SettingsBreadcrumb.fork.tsx`                                                                                   |
 | `apps/web/src/components/settings/SettingsSidebarNav.tsx`                                                   | Icon für `/settings/skills`                                                                                     |
-| `apps/web/src/components/settings/McpServerDialog.tsx`                                                      | `projectId` speichert pro Projekt, JSON-Einfügen im Namensfeld                                                  |
+| `apps/web/src/components/settings/McpServerDialog.tsx`                                                      | `projectId` legt neue Server im Projekt an, JSON-Einfügen im Namensfeld                                         |
 | `apps/web/src/components/settings/ToolsSettingsPanel.tsx`                                                   | Fork-Abschnitte unter den Listen, Menüpunkt und Dialog „Show tools“                                             |
 | `apps/web/src/components/Sidebar.tsx`                                                                       | Benutzerordner über `sidebar/SidebarUserFolders.tsx`                                                            |
 | `apps/web/src/uiStateStore.ts`                                                                              | Import der Altdaten-Migration                                                                                   |
@@ -91,8 +90,9 @@ unter `FORK_FILES` gelisteten Dateien (Skills-Dienste, Settings-Seiten, Sidebar-
 | `apps/mobile/src/features/settings/scheduledTaskDraft.ts`, `SettingsScheduledTasksRouteScreen.tsx`          | Draft-Felder aus `scheduledTaskMissedRun.fork.ts`, Zeile `ScheduledTaskMissedRunRow.fork.tsx`                   |
 
 Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelcontextprotocol/sdk`,
-`skills`), `pnpm-workspace.yaml` (Katalog), `packages/{shared,provider-core}/package.json`
-(Exporte), `apps/server/src/provider/agentContextBudget.json` (Budget),
+`skills`), `pnpm-workspace.yaml` (Katalog), `packages/{contracts,shared,provider-core}/package.json`
+(Exporte; `@t3tools/contracts` hat seit v0.1.18 keinen Barrel mehr, Fork-Verträge wie
+`@t3tools/contracts/skills` sind eigene Unterpfade), `apps/server/src/provider/agentContextBudget.json` (Budget),
 `docs/user/{README,tools,thread-sidebar,project-settings}.md`, die i18n-Kataloge und die generierten Dateien.
 
 ## Generierte Dateien
@@ -167,9 +167,11 @@ Ohne Marker (Daten, Abhängigkeiten, Doku): `apps/server/package.json` (`@modelc
 5. `.agents/fork/check-fork-markers.sh`: prüft Anzahl der Marker je Upstream-Datei, ob alle
    Fork-Dateien vorhanden sind und ob Upstream eine gleichnamige Datei eingeführt hat.
 6. `vp run check` im Repo-Wurzelverzeichnis (Format, Lint und Typen).
-7. Tests: `vp test run` in `apps/web`, `packages/contracts`, `packages/shared`,
-   `packages/client-runtime`; im Server `vp test run src/skills src/mcpServers src/mcp
-   src/serverSettings.test.ts src/auth src/ws.test.ts src/provider src/relay`.
+7. Tests: `vp run test` in `packages/contracts`, `packages/shared`, `packages/client-runtime`
+   (seit v0.1.18 mit der Root-Konfiguration; `vp test run` direkt im Paket scheitert dort an
+   gt-i18n), `vp test run --project unit` in `apps/web`; im Server `vp test run src/skills
+   src/mcpServers src/mcp src/serverSettings.test.ts src/auth src/ws.test.ts src/provider src/relay
+   src/scheduledTasks`.
 8. `node scripts/i18n-check.ts`, dann den Merge committen.
 
 Erfahrungen aus v0.1.16:
@@ -178,6 +180,16 @@ Erfahrungen aus v0.1.16:
   Upstream-Version nehmen und nur das Fehlende als Fork-Ergänzung behalten, nicht beide pflegen.
 - Bei API-Brüchen in Upstream-Bibliotheken (GT v12, neue Lint-Regeln) zeigt `vp run check`
   alle Stellen auf einmal. Zuerst die Fork-Dateien migrieren, dann neu prüfen.
+
+Erfahrungen aus v0.1.18:
+
+- Upstream hat den Barrel `@t3tools/contracts` entfernt. Fork-Importe gehen auf Unterpfade
+  (`@t3tools/contracts/<modul>`), neue Fork-Verträge brauchen einen Eintrag in
+  `packages/contracts/package.json`.
+- Upstream bearbeitet die Server eines Projekts jetzt selbst (`setProjectMcpServer`). Der Fork
+  ergänzt nur noch das Anlegen aus dem Abschnitt „Servers in this project“
+  (`forkProjectAddPatch` in `mcpServerDialog.fork.ts`).
+- Neue Lint-Regel `prefer-namespace-import`: Effect-Module als `import * as X from "effect/<pkg>/X"`.
 
 Kommt ein neuer Einhängepunkt hinzu: Marker setzen und `EXPECTED` in `check-fork-markers.sh`
 anpassen. Neue Fork-Dateien in `FORK_FILES` eintragen.
